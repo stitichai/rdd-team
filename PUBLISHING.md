@@ -26,7 +26,7 @@
 | 主文档 | `AGENTS.md`、`orchestration.md`、`README.md`、`PUBLISHING.md` |
 | 许可 | `LICENSE`（代码 MIT）、`LICENSE-DOCS`（文档 CC BY-SA 4.0） |
 | skills/ | `skills/data-gatherer/SKILL.md`、`skills/data-gatherer/STEP0-company-identification.md`、`skills/five-rater/SKILL.md`、`skills/jd-decoder/SKILL.md`、`skills/report-writer/SKILL.md`（各 vendor 子目录排除） |
-| shared/ | `data-package-spec.md`、`output-spec.md`、`decision-standard.md`、`product-report-spec.md` |
+| shared/ | `data-package-spec.md`、`output-spec.md`、`decision-standard.md`、`product-report-spec.md`、`selfcheck-spec.md` |
 | 附带 | `agents/README.md`（预留目录说明）、`avatars/`（设计资产，不参与执行） |
 
 ### 一律不出仓
@@ -119,7 +119,7 @@
 - **封存两步**：`--seal` 追加登记＋档案仓 commit 锚定，缺一不可（判定侧依赖见 `evals/judge/dispatch.md` §1；产出完成三步与封存两步定义真源见 `orchestration.md`）。
 - **补件登记**：渲染件等封存后落盘件走「补件登记段＋commit 锚定」；工具通道被封存前审计门（B6）拒绝时，须教研方**逐次授权**后手工追加并在 note 留痕（先例 commit `0cd218b`）。
 - **既知状态（r3 卷）**：`20261117_rdde-yongzhuo-r3` 的 pre-seal-audit.md 为 B6 固定模板施行前的旧叙事格式（缺 ⑤/`auditor:` 两项），该卷**不可经 --seal/--reseal 工具通道重封**（2026-11-22 裁定：不改封存件、不改门禁）；该卷任何未来登记一律走手工补件授权通道。
-- **流程纪律**：「提交信息声称的内容与实际 diff 一致」列为封存类提交的前置核对项（教训：commit `2e6f465` 声称的补登未落盘）。
+- **流程纪律**：「提交信息声称的内容与实际 diff 一致」列为封存类提交的前置核对项（条文真源见 `orchestration.md` §产出完成三步→封存两步；溯源锚 `evals/records/audits/release-cleanup-20261122.md` §13 第 5 条）。
 
 ## 九、License 落地（D2 裁定）
 
@@ -130,3 +130,12 @@
 
 - 两许可互不冲突；README §License 节为对外映射表。
 - 不出仓内容（§二）不随发布物分发，不在许可覆盖范围内；vendor 语料维持排除。
+
+## 十、再导出（快照更新）
+
+> 公开仓是机制白名单的**快照序列**，不是镜像：机制演进后按本节追加新一笔快照，历史快照不改写。
+
+1. **触发条件**：§二 白名单内的机制文件实质演进，且对应验收卡通过后，方可再导出；纯 `evals/`／`rsi/`／records 演进不触发（白名单外——机制仓不发布评测资产，§二口径）。
+2. **操作**：重跑 §四 第 2 步 archive 命令（白名单路径以 §二 现行清单为准）→ 第 3 步扫描电池零命中（登记级例外逐条裁定留痕）→ 在**既有公开仓**解包更新后**追加**一笔 commit，信息格式 `re-export <日期>`；公开仓保留快照序列——**不 force push、不改写历史**。
+3. **授权边界**：private 快照的例行再导出，可由执行方在验收通过后执行；**可见性变更（private→public）与远端变更（新建/更换远端）仍属用户明示授权事项**——延续 §四 第 5 步「独立放行动作」精神，本节落地不构成任何此类授权。
+4. **前后核对**：每次再导出前后各跑一次 `git ls-files` 对账（与 §二 清单逐项一致）；白名单本身增减属机制演进，须先修订 §二 再执行再导出。
