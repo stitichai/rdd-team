@@ -1,0 +1,22 @@
+# 文档许可 · CC BY-SA 4.0（引用式许可文件）
+
+Copyright (c) 2026 rdd-team contributors
+
+本仓库全部文档（*.md：规则、规格、判据、手册）以
+**Creative Commons 署名—相同方式共享 4.0 国际（CC BY-SA 4.0）** 授权。
+
+- 法律编码（Legal Code，许可全文，以此为准）：
+  https://creativecommons.org/licenses/by-sa/4.0/legalcode
+- 人读摘要（Deed，不构成许可文本）：
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+依此许可您可以自由地：共享（复制、再分发）与改编（重混、转换、二次创作），
+惟须遵守：
+
+1. **署名（BY）**：以合理方式指明原作者与来源，标注修改；
+2. **相同方式共享（SA）**：改编作品须以同一许可（CC BY-SA 4.0）发布；
+3. **不得附加限制条款**：不得以技术或法律手段限制他人按许可行使权利。
+
+范围说明：*.py 代码适用 MIT（见 LICENSE）；两许可互不冲突，
+范围映射见 PUBLISHING.md §九。不出仓内容（inputs/、evals/records/、
+CHANGELOG.md、vendor 语料）不随发布物分发，不在本许可覆盖范围内。
