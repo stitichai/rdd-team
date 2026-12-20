@@ -69,7 +69,6 @@ rdd-team/
 ├── LICENSE                  ← 代码许可（MIT，*.py）
 ├── LICENSE-DOCS             ← 文档许可（CC BY-SA 4.0，*.md）
 ├── agents/                  ← 预留目录（不属于执行链，仅存 README）
-├── avatars/                 ← 团队图标（仅设计资产，不参与执行）
 ├── inputs/                  ← 标准输入库：六份用户真实提供的岗位材料（原样冻结）
 │   ├── README.md            ← 库存、标记规则、运行清单、怎么用（零代码）
 │   ├── INPUT-01-xianzhi/    ← 案例 A（成长型科技）JD＋截图＋简历（A 级）
@@ -215,7 +214,6 @@ rdd-team/
   - 缓存 `cache/my-experts/rdd-team/` — 已删除
   - `installed_plugins.json` 与 `marketplace.json` 的对应条目 — 已移除
   - 同市场下另外三个插件（`ai-insight-team` / `deep-research-expert` / `knowledge-director`）未受影响
-- 6 个图标 png 已拷回本目录 `avatars/`，**仅设计资产，不参与执行**
 
 **为什么废弃**：真源直落跑是唯一实际用法，插件形态从未被调用过。而且插件包长期缺 `orchestration.md`，
 包内 `AGENTS.md` 多处引用它——**编排入口指向一个不存在的文件，本来就跑不通**。

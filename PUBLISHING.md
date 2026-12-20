@@ -27,7 +27,9 @@
 | 许可 | `LICENSE`（代码 MIT）、`LICENSE-DOCS`（文档 CC BY-SA 4.0） |
 | skills/ | `skills/data-gatherer/SKILL.md`、`skills/data-gatherer/STEP0-company-identification.md`、`skills/five-rater/SKILL.md`、`skills/jd-decoder/SKILL.md`、`skills/report-writer/SKILL.md`（各 vendor 子目录排除） |
 | shared/ | `data-package-spec.md`、`output-spec.md`、`decision-standard.md`、`product-report-spec.md`、`selfcheck-spec.md` |
-| 附带 | `agents/README.md`（预留目录说明）、`avatars/`（设计资产，不参与执行） |
+| 附带 | `agents/README.md`（预留目录说明） |
+
+> 裁定留痕（2026-12-20 用户裁定）：`avatars/` 移出白名单、不再出仓——设计资产非机制内容，公开仓不承载；线上已存快照经 `git filter-repo` 从全部历史提交中抹除并 force-push 重写历史（一次性明示授权，§十「不改写历史」常规破例），本地真源 avatars/ 目录一并删除。
 
 ### 一律不出仓
 
@@ -64,7 +66,6 @@
      02-Expert-Teams/Teams/rdd-team/LICENSE \
      02-Expert-Teams/Teams/rdd-team/LICENSE-DOCS \
      02-Expert-Teams/Teams/rdd-team/agents \
-     02-Expert-Teams/Teams/rdd-team/avatars \
      02-Expert-Teams/Teams/rdd-team/shared \
      02-Expert-Teams/Teams/rdd-team/skills/data-gatherer/SKILL.md \
      02-Expert-Teams/Teams/rdd-team/skills/data-gatherer/STEP0-company-identification.md \
