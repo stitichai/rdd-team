@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta name="robots" content="noindex">
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>公开演示样张（虚构数据）· 制造数字化项目经理 · 立体视角</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* 纸与墨 · 土为纸底 */
+  --paper:#F7F5F0; --card:#FFFFFF; --paper-soft:#FBF9F6; --line:#E6E1D8;
+  --ink:#1D2A30; --muted:#5C6A6E; --dim:#8A918C;
+  /* 语义色（只给正负面 / 待确认 / 参照） */
+  --wood:#2E6B52; --wood-line:#BFD4CA; --wood-wash:#E7F0EB;
+  --earth:#A8752B; --earth-line:#E4D2B5; --earth-wash:#F6EEE1;
+  --seal:#B4453A; --seal-line:#E8C2BD; --seal-wash:#F9ECEA;
+  --gold:#8E9AA0; --gold-line:#CBD3D7; --gold-wash:#EEF1F3;
+  --bronze:#9A7C4E;
+  /* 当前视角色（默认中性石灰；面板 / 导航按 data-lens 覆盖） */
+  --lc:#5B6B72; --lc-ink:#46555B; --lc-line:#D5DADB; --lc-wash:#EEF0F0; --lc-rgb:91,107,114;
+  --amber:var(--lc-ink); --amber-2:var(--lc-ink); --teal:var(--wood); --red:var(--seal);
+  --water:var(--lc); --water-line:var(--lc-line); --water-wash:var(--lc-wash);
+  --mono:"DIN Alternate","Roboto Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",-apple-system,"Segoe UI",sans-serif;
+}
+html,body{height:100%}
+body{
+  font-family:var(--sans); color:var(--ink); overflow:hidden;
+  background:
+    radial-gradient(960px 640px at 24% 38%, rgba(var(--lc-rgb),.055), transparent 68%),
+    radial-gradient(760px 520px at 88% 10%, rgba(168,117,43,.045), transparent 70%),
+    radial-gradient(900px 640px at 8% 100%, rgba(var(--lc-rgb),.05), transparent 70%),
+    var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+body::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(1200px 800px at 45% 50%, transparent 60%, rgba(29,42,48,.06) 100%);}
+
+/* ---------- canvas ---------- */
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:1;touch-action:none;cursor:grab}
+#stage.dragging{cursor:grabbing}
+
+/* ---------- hud ---------- */
+.hud{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;
+  padding:20px 28px;pointer-events:none;gap:12px}
+.brand{font-size:15px;letter-spacing:.04em;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px rgba(30,71,80,.45);flex:none}
+.brand-sep{color:var(--dim)}
+.brand-sub{color:var(--dim)}
+.depth{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim);letter-spacing:.08em;white-space:nowrap}
+.depth-chip{font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:4px 10px;border:1px solid rgba(30,71,80,.35);
+  border-radius:999px;color:var(--amber);background:rgba(30,71,80,.08);transition:.3s;font-weight:600}
+
+/* ---------- core ---------- */
+.core{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:5;text-align:center;
+  pointer-events:none;transition:opacity .45s ease,transform .55s cubic-bezier(.22,.8,.2,1);
+  animation:coreIn 1.1s cubic-bezier(.22,.8,.2,1) backwards}
+@keyframes coreIn{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
+.core-score{font-family:var(--mono);font-size:clamp(52px,5.8vw,76px);font-weight:700;line-height:1;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#1D2A30 5%,#1E4750 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 24px rgba(30,71,80,.18))}
+.core-verdict{margin-top:8px;font-size:clamp(18px,1.7vw,24px);font-weight:600;letter-spacing:.02em}
+.core-line{margin-top:8px;font-size:15px;color:var(--muted);letter-spacing:.06em}
+.core.mini{opacity:0;transform:translate(-50%,-50%) scale(.55)}
+
+/* ---------- hint / dock ---------- */
+.hint{position:fixed;left:0;width:100%;bottom:86px;z-index:6;text-align:center;font-size:14px;letter-spacing:.14em;
+  color:var(--dim);pointer-events:none;transition:opacity .4s}
+.hint.hide{opacity:0}
+.dock{position:fixed;left:0;width:100%;bottom:26px;z-index:12;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;
+  padding:0 20px;transition:opacity .35s ease, transform .45s ease}
+body.panel-open .dock{opacity:0;pointer-events:none;transform:translateY(12px)}
+.dock-btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.74);color:var(--muted);font-family:var(--sans);
+  font-size:14.5px;letter-spacing:.06em;padding:8px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:.25s;backdrop-filter:blur(6px);white-space:nowrap;box-shadow:0 1px 2px rgba(29,42,48,.04)}
+.dock-btn i{width:5px;height:5px;border-radius:50%;background:var(--dim);transition:.25s}
+.dock-btn:hover{color:var(--ink);border-color:rgba(30,71,80,.45);background:#fff}
+.dock-btn.active{color:#FFFFFF;background:var(--amber);border-color:var(--amber);font-weight:600;box-shadow:0 4px 12px rgba(30,71,80,.22)}
+.dock-btn.active i{background:#FFFFFF}
+
+.hud-r{display:flex;align-items:center;gap:10px;pointer-events:auto}
+
+/* ---------- panel sheet ---------- */
+.panel{position:fixed;inset:0;z-index:20;display:flex;justify-content:center;align-items:flex-start;
+  padding:92px 16px 16px;pointer-events:none;opacity:0;transition:opacity .35s ease}
+.panel.open{opacity:1}
+.sheet{pointer-events:none;display:flex;flex-direction:column;width:min(1320px,100%);height:100%;
+  border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(180deg,#ffffff,#FBF9F6);
+  box-shadow:0 30px 70px rgba(29,42,48,.16), 0 2px 8px rgba(29,42,48,.06);
+  transform:translateY(16px) scale(.99);transition:transform .55s cubic-bezier(.22,.8,.2,1)}
+.panel.open .sheet{transform:none;pointer-events:auto}
+body.orb-A.panel-open #stage{z-index:24;pointer-events:none}
+body.orb-A .panel-body{padding-bottom:72px}
+/* 宽屏下 A 方案：内容卡片让出右侧一条，球与六个标签完全落在留白里，不压内容 */
+@media (min-width:1240px){
+  body.orb-A .panel{justify-content:flex-start}
+  body.orb-A .sheet{width:min(1240px,calc(100vw - 320px));margin-left:max(16px, calc((100vw - 1530px) / 2))}
+}
+@media (max-width:1239px){
+  body.orb-A .panel-body{padding-bottom:252px}
+}
+.panel-top{display:flex;align-items:center;justify-content:space-between;padding:18px 30px 14px;border-bottom:1px solid var(--line);gap:12px;flex:none}
+.back{appearance:none;background:transparent;border:1px solid var(--line);color:var(--muted);font-family:var(--sans);font-size:14.5px;
+  padding:7px 15px;border-radius:999px;cursor:pointer;transition:.25s;white-space:nowrap}
+.back:hover{color:var(--ink);border-color:rgba(30,71,80,.45)}
+.crumbs{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);letter-spacing:.06em}
+.crumbs i{font-style:normal;color:var(--dim);opacity:.6}
+.crumbs span{transition:.3s;padding:2px 0}
+.crumbs span.on{color:var(--amber);font-weight:600}
+.crumbs span.done{color:var(--muted)}
+.panel-body{flex:1;overflow-y:auto;padding:32px 64px 72px;overscroll-behavior:contain}
+.p-fig .p-viz{max-width:1100px}
+.panel-body::-webkit-scrollbar{width:8px}
+.panel-body::-webkit-scrollbar-thumb{background:rgba(29,42,48,.16);border-radius:8px}
+
+.p-eyebrow{display:flex;align-items:center;gap:9px;font-size:14px;letter-spacing:.12em;color:var(--amber);flex-wrap:wrap}
+.p-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px rgba(30,71,80,.5);flex:none}
+.p-eyebrow em{font-style:normal;color:var(--dim);letter-spacing:.05em}
+.p-line{margin-top:14px;font-size:clamp(27px,2.4vw,36px);line-height:1.42;font-weight:700;letter-spacing:.01em}
+.p-line mark{background:linear-gradient(transparent 62%, rgba(30,71,80,.22) 0);color:inherit;padding:0 2px}
+.p-dims{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.p-dims .pd-lab{font-size:13px;color:var(--dim);letter-spacing:.1em;margin-right:2px}
+.p-dims span:not(.pd-lab){font-size:13.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:rgba(29,42,48,.025)}
+.p-points{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;list-style:none}
+.p-points li{position:relative;padding-left:18px;font-size:16px;line-height:1.7;color:#3A474C}
+.p-points li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--amber);opacity:.85}
+.p-points li b{color:var(--ink);font-weight:600}
+
+.p-metrics{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-left:1px solid var(--line);
+  border-radius:12px;overflow:hidden}
+.m{padding:17px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(29,42,48,.018)}
+.m-v{font-family:var(--mono);font-size:32px;font-weight:700;color:var(--amber-2);letter-spacing:-.01em;line-height:1.2}
+.m-v.small{font-size:25px}
+.m-k{margin-top:6px;font-size:16px;color:var(--ink);font-weight:600}
+.m-n{margin-top:5px;font-size:14.5px;color:var(--dim);line-height:1.55}
+
+.p-viz{margin-top:20px;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:#FBF9F6}
+.viz-title{font-size:13.5px;letter-spacing:.14em;color:var(--dim);margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.viz-title span:last-child{letter-spacing:.04em}
+
+/* drills */
+.p-drills{margin-top:24px}
+.p-drills-head{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.14em;color:var(--dim);margin-bottom:4px;gap:10px}
+.p-drills-head b{color:var(--amber);font-weight:600}
+.drill{border-top:1px solid var(--line)}
+.drill:last-child{border-bottom:1px solid var(--line)}
+.drill-q{width:100%;appearance:none;background:transparent;border:0;color:var(--ink);font-family:var(--sans);text-align:left;display:flex;gap:12px;
+  align-items:flex-start;padding:14px 2px;cursor:pointer;font-size:15.5px;line-height:1.55;font-weight:600;transition:.2s}
+.drill-q:hover{color:var(--amber-2)}
+.drill-q .num{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.08em;padding-top:4px;flex:none;opacity:.9}
+.drill-q .qtext{flex:1}
+.drill-q .chev{flex:none;color:var(--dim);font-size:16px;line-height:1;transition:transform .35s;margin-top:1px}
+.drill.open .drill-q .chev{transform:rotate(45deg);color:var(--amber)}
+.drill-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.22,.8,.2,1)}
+.drill.open .drill-body{grid-template-rows:1fr}
+.drill-inner{overflow:hidden;min-height:0}
+.drill-a{padding:0 2px 12px 30px;font-size:14.5px;line-height:1.85;color:#3A474C}
+.drill-a b{color:var(--ink);font-weight:600}
+.drill-a ul,.drill-a ol{padding-left:18px;margin:6px 0}
+.drill-a li{margin:7px 0}
+.drill-a .up{display:inline-block;margin-left:4px;font-size:11.5px;color:var(--amber);font-weight:600}
+.src-btn{margin:0 0 2px 30px;appearance:none;background:rgba(30,71,80,.08);border:1px solid rgba(30,71,80,.28);color:var(--amber);
+  font-family:var(--sans);font-size:12px;padding:5px 12px;border-radius:999px;cursor:pointer;transition:.25s;letter-spacing:.04em;font-weight:600}
+.src-btn:hover{background:rgba(30,71,80,.16)}
+.src-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
+.src-wrap.open{grid-template-rows:1fr}
+.src-inner{overflow:hidden;min-height:0}
+.drill-src{margin:12px 2px 16px 30px;padding:12px 14px;border-left:2px solid var(--amber);background:rgba(30,71,80,.06);
+  border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.8;color:#3A474C}
+.drill-src .from{display:block;margin-top:8px;font-size:11.5px;color:var(--dim);letter-spacing:.03em}
+
+/* jd bars */
+.jd{margin-top:8px}
+.jd-row{display:flex;align-items:center;gap:12px;margin:18px 0 14px}
+.jd-lab{width:74px;font-size:14px;color:var(--muted);flex:none;text-align:right}
+.jd-bar{position:relative;flex:1;height:28px;border-radius:8px;background:rgba(29,42,48,.07)}
+.jd-fill{height:100%;border-radius:8px;transform-origin:left center;animation:growX .9s cubic-bezier(.22,.8,.2,1) both;
+  background:linear-gradient(90deg,rgba(30,71,80,.45),var(--amber))}
+.jd-fill.req{background:linear-gradient(90deg,rgba(46,107,82,.35),rgba(46,107,82,.8))}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.jd-pct{width:58px;text-align:right;font-family:var(--mono);font-size:16px;color:var(--ink);flex:none}
+.jd-band{position:absolute;top:-5px;bottom:-5px;left:40%;width:20%;border:1px dashed rgba(29,42,48,.45);border-radius:8px;pointer-events:none}
+.jd-band span{position:absolute;top:-23px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+.jd-foot{font-size:14px;color:var(--muted);line-height:1.65;margin-top:4px}
+
+.vtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.vtag{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid rgba(180,69,58,.3);color:#8E352C;background:rgba(180,69,58,.06)}
+.vtag.ok{border-color:rgba(46,107,82,.3);color:var(--teal);background:rgba(46,107,82,.07)}
+.vtag.gray{border-color:var(--line);color:var(--muted);background:rgba(29,42,48,.03)}
+
+/* ladder */
+.ladder{display:flex;flex-direction:column;gap:11px}
+.lad{display:flex;align-items:center;gap:10px}
+.lad-name{width:58px;font-size:14.5px;color:var(--muted);flex:none;text-align:right}
+.lad-bar{flex:1;height:22px}
+.lad-fill{height:100%;border-radius:6px;transform-origin:left center;animation:growX .9s cubic-bezier(.22,.8,.2,1) both;
+  background:rgba(142,154,160,.16);border:1px solid rgba(142,154,160,.22)}
+.lad.self .lad-fill{background:linear-gradient(90deg,rgba(30,71,80,.35),rgba(30,71,80,.85));border-color:rgba(30,71,80,.5)}
+.lad-val{width:220px;font-size:13.5px;color:var(--muted);flex:none;line-height:1.4}
+.lad.self .lad-name,.lad.self .lad-val{color:var(--amber-2);font-weight:600}
+
+/* ledger */
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.led-col{border:1px solid var(--line);border-radius:12px;padding:12px 12px 8px;background:#fff}
+.led-col h4{font-size:14px;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.led-col.pos h4 b{color:var(--teal)}
+.led-col.neg h4 b{color:var(--red)}
+.led-item{padding:8px 0;border-top:1px dashed rgba(29,42,48,.12)}
+.led-item:first-of-type{border-top:0}
+.led-t{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:15px;font-weight:600;color:var(--ink)}
+.led-st{font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-weight:500;white-space:nowrap}
+.led-st.ok{color:var(--teal);border-color:rgba(46,107,82,.3)}
+.led-st.amb{color:var(--amber);border-color:rgba(30,71,80,.3)}
+.led-d{font-size:13.5px;color:var(--dim);line-height:1.55;margin-top:3px}
+
+/* doors */
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.door{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.door h4{font-size:15.5px;margin-bottom:6px;color:var(--ink);display:flex;align-items:center;gap:6px}
+.door h4 i{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
+.door p{font-size:14px;line-height:1.65;color:var(--muted)}
+.door small{display:block;margin-top:6px;font-size:12.5px;color:var(--dim);line-height:1.55}
+
+@media (max-width:979px){
+  .panel{padding:74px 10px 10px}
+  .sheet{width:100%!important}
+  .panel-body{padding:20px 22px 44px}
+  .brand-sub,.brand-sep{display:none}
+  .p-metrics{grid-template-columns:1fr 1fr}
+  .p-points{grid-template-columns:1fr}
+  .ledger{grid-template-columns:1fr}
+  .doors{grid-template-columns:1fr}
+  .lad-val{width:118px}
+}
+@media (max-width:540px){
+  .p-metrics{grid-template-columns:1fr}
+  .panel-body{padding:18px 16px 32px}
+}
+/* ===== 内容重构：判断 → 依据 → 图 → 待确认（产品化正文） ===== */
+.verdict-pill{font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;
+  background:rgba(255,255,255,.74);backdrop-filter:blur(6px);white-space:nowrap}
+.verdict-pill b{font-family:var(--mono);color:var(--amber-2);font-size:15px;margin-right:2px}
+.pager{display:flex;align-items:center;gap:8px}
+.pg{appearance:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);
+  cursor:pointer;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;transition:.2s;padding:0}
+.pg:hover{color:var(--amber-2);border-color:rgba(30,71,80,.5)}
+.pg-txt{font-size:14px;color:var(--muted);letter-spacing:.06em;min-width:158px;text-align:center}
+
+.p-eyebrow .layer{font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);letter-spacing:.06em;font-weight:600}
+.layer.fact{color:var(--teal);border-color:rgba(46,107,82,.35);background:rgba(46,107,82,.07)}
+.layer.reason{color:var(--amber-2);border-color:rgba(30,71,80,.38);background:rgba(30,71,80,.08)}
+.layer.decide{color:#1E4750;border-color:rgba(30,71,80,.32);background:rgba(30,71,80,.06)}
+
+.p-sec-head{display:flex;align-items:baseline;gap:9px;font-size:14.5px;letter-spacing:.12em;color:var(--dim);margin-bottom:8px}
+.p-sec-head b{color:var(--amber-2);font-weight:700;letter-spacing:.06em}
+.p-sec-head span{letter-spacing:.03em}
+
+.p-args{margin-top:22px}
+.arg-list{list-style:none;position:relative}
+.arg-list::before{content:"";position:absolute;left:15px;top:16px;bottom:16px;width:1px;
+  background:linear-gradient(180deg,rgba(30,71,80,.5),rgba(30,71,80,.12))}
+.arg{position:relative;display:flex;gap:14px;padding:9px 0}
+.arg-n{flex:none;width:31px;height:31px;border-radius:50%;border:1px solid rgba(30,71,80,.55);background:#fff;color:var(--amber-2);
+  font-family:var(--mono);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:1}
+.arg-b{flex:1;min-width:0}
+.arg-lead{font-size:17.5px;font-weight:700;color:var(--ink);line-height:1.5}
+.arg-t{margin-top:3px;font-size:15.5px;line-height:1.72;color:#3A474C}
+
+.p-fig{margin-top:20px}
+.mk{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--amber-2);color:#fff;font-size:12px;font-style:normal;
+  font-family:var(--mono);align-items:center;justify-content:center;vertical-align:middle;margin-right:5px;font-weight:700;flex:none;line-height:1}
+.mk.teal{background:var(--teal)} .mk.red{background:var(--red)} .mk.gray{background:#8E9AA0}
+.viz-notes{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.viz-notes div{font-size:14.5px;line-height:1.65;color:#3A474C;display:flex;align-items:flex-start;gap:2px}
+.viz-notes .mk{margin-top:2px}
+.viz-strip{margin-bottom:14px;font-size:15px;font-weight:600;color:var(--ink);display:flex;align-items:center}
+.jd-salary{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:14.5px;line-height:1.6;color:#3A474C;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.jd-lab{width:92px;display:flex;align-items:center;justify-content:flex-end;gap:2px}
+
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;gap:13px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.step .mk{margin-top:2px}
+.step b{font-size:15.5px;color:var(--ink)}
+.step p{font-size:14.5px;margin-top:3px;line-height:1.65;color:var(--muted);margin-top:2px}
+
+.p-qs{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.qa{border-top:1px solid var(--line)}
+.qa:last-child{border-bottom:1px solid var(--line)}
+.qa-q{width:100%;appearance:none;background:transparent;border:0;color:var(--ink);font-family:var(--sans);text-align:left;display:flex;gap:12px;
+  align-items:flex-start;padding:15px 2px;cursor:pointer;font-size:17px;line-height:1.55;font-weight:600;transition:.2s}
+.qa-q:hover{color:var(--amber-2)}
+.qa-q .qm{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid rgba(30,71,80,.5);color:var(--amber-2);
+  font-family:var(--mono);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-top:2px}
+.qa-q .qtext{flex:1}
+.qa-q .chev{flex:none;color:var(--dim);font-size:17px;line-height:1.3;transition:transform .35s}
+.qa.open .qa-q .chev{transform:rotate(45deg);color:var(--amber)}
+.qa-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.22,.8,.2,1)}
+.qa.open .qa-body{grid-template-rows:1fr}
+.qa-inner{overflow:hidden;min-height:0}
+.qa-a{padding:0 2px 12px 35px;font-size:16px;line-height:1.85;color:#3A474C}
+.qa-a b{color:var(--ink);font-weight:600}
+.qa-a ul,.qa-a ol{padding-left:18px;margin:6px 0}
+.qa-a li{margin:6px 0}
+.qa-a .up{display:inline-block;margin-left:4px;font-size:13px;color:var(--amber-2);font-weight:600}
+.qa-src{margin:2px 2px 16px 35px;padding:13px 16px;border-left:2px solid var(--amber);background:rgba(30,71,80,.06);
+  border-radius:0 10px 10px 0;font-size:14.5px;line-height:1.8;color:#3A474C}
+.qa-src .from{display:block;margin-top:8px;font-size:12.5px;color:var(--dim);letter-spacing:.03em}
+.qa-src::before{content:"报告出处";display:block;font-size:12px;letter-spacing:.14em;color:var(--amber-2);margin-bottom:4px;font-weight:700}
+
+.p-fig .p-sec-head{margin-bottom:0}
+.p-fig .p-viz{margin-top:8px}
+
+/* 顶部的判断链：这页从哪来、去向哪 */
+.p-chain{margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:14px;color:var(--muted);line-height:1.45}
+.pc-cap{font-size:12.5px;letter-spacing:.14em;color:var(--dim);font-weight:700;margin-right:2px}
+.pc-grp{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pc-dir{font-size:13px;color:var(--dim);letter-spacing:.04em}
+.pc-mid{display:inline-flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.pc-arrow{color:rgba(30,71,80,.55);font-family:var(--mono);font-size:15px;padding:0 1px}
+.pc-cur{display:inline-flex;align-items:center;border-radius:999px;padding:4px 13px;font-size:14px;font-weight:700;
+  color:var(--amber-2);background:rgba(30,71,80,.09);border:1px solid rgba(30,71,80,.38)}
+.pc-btn{appearance:none;font-family:var(--sans);font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:4px 11px;cursor:pointer;display:inline-flex;align-items:baseline;gap:5px;transition:.2s;line-height:1.4}
+.pc-btn i{font-style:normal;font-size:13px;font-weight:600;color:var(--amber-2)}
+.pc-btn:hover{border-color:rgba(30,71,80,.5);background:#FFFFFF}
+.pc-plain{display:inline-flex;align-items:center;border:1px dashed var(--line);border-radius:999px;padding:4px 11px;font-size:13.5px;color:var(--muted)}
+
+/* 问答卡片：这一问影响什么 */
+.qa-tag{flex:none;align-self:flex-start;margin-top:3px;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--amber-2);
+  background:rgba(30,71,80,.07);border:1px solid rgba(30,71,80,.24);border-radius:999px;padding:2px 9px;white-space:nowrap}
+
+/* 页面底部：顺判断链上下游 */
+.p-rel{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.rel-flow{display:grid;grid-template-columns:minmax(0,1fr) 42px 152px 42px minmax(0,1fr);align-items:center;margin-top:4px}
+.rel-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rel-col-h{font-size:12.5px;letter-spacing:.12em;color:var(--dim);font-weight:600;padding:0 2px 1px}
+.rel-card{appearance:none;width:100%;text-align:left;font-family:var(--sans);display:flex;flex-direction:column;gap:4px;
+  padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:.2s}
+.rel-card:hover{border-color:rgba(30,71,80,.52);box-shadow:0 6px 16px rgba(29,42,48,.07);transform:translateY(-1px)}
+.rc-top{display:flex;align-items:center;gap:7px;min-width:0}
+.rc-no{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.04em;flex:none}
+.rc-top b{font-size:16.5px;color:var(--ink);font-weight:700;white-space:nowrap}
+.rc-rel{margin-left:auto;flex:none;font-size:12.5px;font-weight:600;color:var(--amber-2);background:rgba(30,71,80,.08);
+  border:1px solid rgba(30,71,80,.26);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.rc-why{font-size:14px;line-height:1.58;color:var(--muted)}
+.rel-none{display:flex;align-items:center;justify-content:center;min-height:68px;padding:10px 12px;border:1px dashed var(--line);
+  border-radius:12px;font-size:13.5px;line-height:1.58;color:var(--muted);text-align:center;background:rgba(29,42,48,.018)}
+.rel-arrow{display:flex;align-items:center;width:100%}
+.rel-arrow::before{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(30,71,80,.12),rgba(30,71,80,.55))}
+.rel-arrow::after{content:"";flex:none;width:0;height:0;border-left:6px solid rgba(30,71,80,.62);border-top:4px solid transparent;border-bottom:4px solid transparent}
+.rel-node{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:13px 10px;border-radius:14px;
+  text-align:center;background:linear-gradient(180deg,#F5F9F9,#ffffff);border:1.5px solid rgba(30,71,80,.5);
+  box-shadow:0 8px 20px rgba(30,71,80,.10)}
+.rel-node .rn-no{font-family:var(--mono);font-size:11.5px;color:var(--amber-2);letter-spacing:.08em}
+.rel-node b{font-size:19px;color:var(--ink);letter-spacing:.02em;line-height:1.35}
+.rel-node em{font-style:normal;font-size:12px;color:var(--muted);letter-spacing:.05em}
+@media (max-width:1040px){
+  .rel-flow{grid-template-columns:1fr;gap:10px}
+  .rel-arrow{display:none}
+  .rel-col.out{padding-top:2px}
+  .rel-node{order:0}
+  .rel-col.in{order:-1}
+  .rel-col.out{order:1}
+  .rc-rel{margin-left:0}
+}
+@media (max-width:700px){
+  .qa-tag{display:none}
+}
+
+html.still *{animation:none!important;transition:none!important}
+
+.pair{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.pair-col{padding:16px 20px 14px;min-width:0}
+.pair-col.know{background:linear-gradient(180deg,rgba(46,107,82,.055),rgba(255,255,255,0) 64%)}
+.pair-col.gaps{border-left:1px solid var(--line);background:linear-gradient(180deg,rgba(30,71,80,.06),rgba(255,255,255,0) 64%)}
+.pair-head{display:flex;align-items:baseline;gap:9px;margin-bottom:10px;flex-wrap:wrap}
+.pair-head b{font-size:16px;font-weight:700;letter-spacing:.05em;color:var(--ink)}
+.pair-col.know .pair-head b{color:var(--teal)}
+.pair-col.gaps .pair-head b{color:var(--amber-2)}
+.pair-head span{font-size:12.5px;color:var(--dim);letter-spacing:.02em}
+.kitem{display:flex;gap:11px;padding:10px 0;border-top:1px dashed rgba(29,42,48,.13)}
+.kitem:first-of-type{border-top:0;padding-top:2px}
+.kitem .kn{flex:none;width:25px;height:25px;border-radius:50%;border:1px solid rgba(46,107,82,.5);color:var(--teal);font-family:var(--mono);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.kb b{display:block;font-size:16.5px;line-height:1.45;color:var(--ink);font-weight:700}
+.kb p{margin-top:3px;font-size:14.5px;line-height:1.68;color:#3A474C}
+.kb .osrc{display:block;margin-top:4px;font-size:12px;color:var(--dim);letter-spacing:.03em}
+.gap{padding:10px 0;border-top:1px dashed rgba(29,42,48,.13)}
+.gap:first-of-type{border-top:0;padding-top:2px}
+.gap-h{display:flex;align-items:flex-start;gap:8px}
+.gap-g{flex:none;font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--amber-2);border:1px solid rgba(30,71,80,.48);border-radius:6px;padding:1px 6px;margin-top:1px;background:rgba(30,71,80,.07);letter-spacing:.02em}
+.gap-h b{font-size:15.5px;line-height:1.5;color:var(--ink);font-weight:700}
+.gap-q{margin-top:5px;font-size:14px;line-height:1.6;color:#3A474C}
+.gap-q i{font-style:normal;font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.05em;margin-right:6px}
+.gap-c{margin-top:4px;font-size:13.5px;line-height:1.6;color:var(--amber-2)}
+.gap-c i{font-style:normal;font-size:12px;font-weight:700;color:var(--amber-2);letter-spacing:.05em;margin-right:6px}
+@media (max-width:979px){
+  .pair{grid-template-columns:1fr}
+  .pair-col.gaps{border-left:0;border-top:1px solid var(--line)}
+}
+
+/* ===== 六视角固定配色：一视角一色（页面 / 数字 / 文字 / 副标题都跟视角走） ===== */
+[data-lens="company"]{ --lc:#2B5A86; --lc-ink:#234C73; --lc-line:#C4D3E2; --lc-wash:#E9F0F7; --lc-rgb:43,90,134; --amber:var(--lc-ink); --amber-2:var(--lc-ink); --water:var(--lc); --water-line:var(--lc-line); --water-wash:var(--lc-wash); }
+[data-lens="role"]   { --lc:#2E6B52; --lc-ink:#265C46; --lc-line:#BFD4CA; --lc-wash:#E7F0EB; --lc-rgb:46,107,82; --amber:var(--lc-ink); --amber-2:var(--lc-ink); --water:var(--lc); --water-line:var(--lc-line); --water-wash:var(--lc-wash); }
+[data-lens="track"]  { --lc:#A8752B; --lc-ink:#8E631F; --lc-line:#E4D2B5; --lc-wash:#F6EEE1; --lc-rgb:168,117,43; --amber:var(--lc-ink); --amber-2:var(--lc-ink); --water:var(--lc); --water-line:var(--lc-line); --water-wash:var(--lc-wash); }
+[data-lens="self"]   { --lc:#6E4A7E; --lc-ink:#5D3D6B; --lc-line:#D5C4DC; --lc-wash:#EFE9F2; --lc-rgb:110,74,126; --amber:var(--lc-ink); --amber-2:var(--lc-ink); --water:var(--lc); --water-line:var(--lc-line); --water-wash:var(--lc-wash); }
+[data-lens="risk"]   { --lc:#B4453A; --lc-ink:#9A382F; --lc-line:#E8C2BD; --lc-wash:#F9ECEA; --lc-rgb:180,69,58; --amber:var(--lc-ink); --amber-2:var(--lc-ink); --water:var(--lc); --water-line:var(--lc-line); --water-wash:var(--lc-wash); }
+[data-lens="next"]   { --lc:#0F6B6E; --lc-ink:#0B5759; --lc-line:#B9D9D8; --lc-wash:#E3F1F1; --lc-rgb:15,107,110; --amber:var(--lc-ink); --amber-2:var(--lc-ink); --water:var(--lc); --water-line:var(--lc-line); --water-wash:var(--lc-wash); }
+
+/* 面板纸底与顶线 */
+.sheet{border-color:var(--line);border-top:3px solid var(--lc);
+  background:linear-gradient(180deg,rgba(var(--lc-rgb),.15) 0,rgba(var(--lc-rgb),.045) 190px,#FFFFFF 360px)}
+.panel-top{border-bottom-color:var(--lc-line)}
+.back{color:var(--lc-ink);border-color:var(--lc-line);background:rgba(255,255,255,.74)}
+.back:hover{color:var(--lc-ink);border-color:var(--lc);background:#fff}
+.pg{color:var(--lc-ink);border-color:var(--lc-line)}
+.pg:hover{color:var(--lc-ink);border-color:var(--lc);background:var(--lc-wash)}
+.pg-txt{color:var(--lc-ink);font-weight:600}
+
+/* 眉题 · 主句 · 数字 */
+.p-eyebrow{color:var(--lc-ink)}
+.p-eyebrow .dot{background:var(--lc);box-shadow:0 0 0 3px var(--lc-wash)}
+.p-eyebrow em{color:var(--muted)}
+.p-eyebrow .layer,.layer.fact,.layer.reason,.layer.decide{color:var(--ink);border-color:var(--line);background:rgba(29,42,48,.04)}
+.p-line{color:var(--ink)}
+.p-line mark{background:linear-gradient(transparent 60%,rgba(var(--lc-rgb),.22) 0)}
+.p-points li::before{background:var(--lc)}
+.p-sec-head b{color:var(--lc-ink)}
+.m{background:rgba(var(--lc-rgb),.035)}
+.m-v,.m-v.small{color:var(--lc-ink)}
+
+/* 双栏：已写下（视角 wash）/ 还没查到（白底 + 视角虚线） */
+.pair-col.know{background:linear-gradient(180deg,var(--lc-wash),rgba(255,255,255,0) 68%)}
+.pair-col.gaps{border-left:1px dashed var(--lc-line);background:#fff}
+.pair-head b,.pair-col.know .pair-head b,.pair-col.gaps .pair-head b{color:var(--lc-ink)}
+.kitem .kn{border-color:var(--lc-line);color:var(--lc-ink);background:var(--lc-wash)}
+.gap-g{color:var(--lc-ink);border-color:var(--lc-line);background:var(--lc-wash)}
+.gap-q i{color:var(--lc-ink)}
+.gap-c{color:#3A474C}
+.gap-c i{color:var(--lc-ink)}
+
+/* 图 */
+.p-viz{border-color:var(--lc-line);background:#fff}
+.mk{background:var(--lc)}
+.mk.teal{background:var(--wood)} .mk.red{background:var(--seal)} .mk.gray{background:var(--gold)}
+.jd-fill{background:linear-gradient(90deg,rgba(var(--lc-rgb),.42),var(--lc))}
+.jd-band{border-color:rgba(var(--lc-rgb),.42)}
+.lad.self .lad-fill{background:linear-gradient(90deg,rgba(var(--lc-rgb),.35),var(--lc));border-color:rgba(var(--lc-rgb),.5)}
+.lad.self .lad-name,.lad.self .lad-val{color:var(--lc-ink)}
+.led-col.pos h4 b{color:var(--wood)}
+.led-col.neg h4 b{color:var(--seal)}
+.led-st.ok{color:var(--wood);border-color:var(--wood-line);background:var(--wood-wash)}
+.led-st.amb{color:var(--earth);border-color:var(--earth-line);background:var(--earth-wash)}
+.scn:hover{color:var(--ink);border-color:var(--lc-line)}
+.scn.active{background:var(--lc-wash);border-color:var(--lc-line);color:var(--lc-ink)}
+.verdict-pill{border-color:var(--lc-line);background:rgba(255,255,255,.86)}
+.verdict-pill b{color:var(--lc-ink)}
+
+/* 问答 · 判断链 · 引用 */
+.arg-list::before{background:linear-gradient(180deg,rgba(var(--lc-rgb),.5),rgba(var(--lc-rgb),.1))}
+.arg-n{border-color:var(--lc-line);background:var(--lc-wash);color:var(--lc-ink)}
+.qa-q:hover{color:var(--lc-ink)}
+.qa-q .qm{border-color:var(--lc-line);background:var(--lc-wash);color:var(--lc-ink)}
+.qa.open .qa-q .chev{color:var(--lc)}
+.qa-a .up,.drill-a .up{color:var(--lc-ink)}
+.qa-src,.drill-src{border-left-color:var(--lc);background:var(--lc-wash)}
+.qa-src::before{color:var(--lc-ink)}
+.src-btn{background:var(--lc-wash);border-color:var(--lc-line);color:var(--lc-ink)}
+.src-btn:hover{background:rgba(var(--lc-rgb),.16)}
+.qa-tag{color:var(--lc-ink);background:var(--lc-wash);border-color:var(--lc-line)}
+.drill-q:hover{color:var(--lc-ink)}
+.drill-q .num{color:var(--lc)}
+.p-drills-head b{color:var(--lc-ink)}
+.rel-node{background:linear-gradient(180deg,var(--lc-wash),#fff);border-color:var(--lc-line);box-shadow:0 8px 22px rgba(var(--lc-rgb),.14)}
+.rel-node .rn-no{color:var(--lc-ink)}
+.rel-arrow::before{background:linear-gradient(90deg,rgba(var(--lc-rgb),.14),rgba(var(--lc-rgb),.6))}
+.rel-arrow::after{border-left-color:rgba(var(--lc-rgb),.66)}
+.pc-cur{color:var(--lc-ink);background:var(--lc-wash);border-color:var(--lc-line)}
+.pc-arrow{color:rgba(var(--lc-rgb),.55)}
+.pc-btn i{color:var(--lc-ink)}
+.pc-btn:hover{border-color:var(--lc-line);background:var(--lc-wash)}
+.rel-card:hover{border-color:var(--lc-line);box-shadow:0 6px 16px rgba(var(--lc-rgb),.10)}
+.rc-rel{color:var(--lc-ink);background:var(--lc-wash);border-color:var(--lc-line)}
+
+/* 顶栏 · 六视角导航：每个按钮带自己的色点，选中时整颗用该视角色 */
+.brand-dot{background:var(--lc);box-shadow:0 3px 0 0 var(--lc-wash),0 0 0 3px var(--lc-wash)}
+.dock-btn i{background:var(--lc);opacity:.62}
+.dock-btn:hover{color:var(--ink);border-color:var(--lc-line);background:#fff}
+.dock-btn:hover i{opacity:1}
+.dock-btn.active{color:#fff;background:var(--lc);border-color:var(--lc);box-shadow:0 4px 14px rgba(var(--lc-rgb),.26)}
+.dock-btn.active i{background:#fff;opacity:1}
+
+/* 语义标签（正负面 / 参照 / 待定）保持固定语义 */
+.vtag{border-color:var(--seal-line);color:#8E352C;background:var(--seal-wash)}
+.vtag.ok{border-color:var(--wood-line);color:var(--wood);background:var(--wood-wash)}
+.vtag.gray{border-color:var(--gold-line);color:var(--muted);background:var(--gold-wash)}
+
+/* ===== 评分模块（唯一谈分数的面板） + 入口按钮 ===== */
+.score-entry{appearance:none;font-family:var(--sans);font-size:14px;letter-spacing:.04em;color:var(--ink);
+  background:rgba(255,255,255,.84);border:1px solid var(--line);border-radius:999px;padding:7px 15px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:.25s;backdrop-filter:blur(6px);box-shadow:0 1px 2px rgba(29,42,48,.04)}
+.score-entry span{font-family:var(--mono);color:var(--bronze)}
+.score-entry:hover{border-color:var(--bronze);background:#fff;color:var(--bronze)}
+.hud-r{flex:none}
+.score-entry.mod-hot{border-color:rgba(154,124,78,.52);background:rgba(255,252,246,.95)}
+.score-entry.mod-hot::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--bronze);flex:none}
+.score-entry.active{background:#1D2A30;color:#FFFFFF;border-color:#1D2A30}
+.score-entry.active span{color:rgba(255,255,255,.82)}
+@media (max-width:980px){.score-entry{padding:6px 11px;font-size:13px}.hud{padding:16px 18px}}
+.nl-it{display:block;padding-left:1.55em;text-indent:-1.55em;margin-top:6px}
+.nl-it:first-child{margin-top:0}
+.nl-it.nl-lead{padding-left:0;text-indent:0}
+/* 球心：综合评分球（整颗球即入口，点击跳综合评分板） */
+.core{width:clamp(172px,27.6vmin,268px);height:clamp(172px,27.6vmin,268px);aspect-ratio:1;border-radius:50%;padding:0;
+  appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  pointer-events:auto;cursor:pointer;font-family:var(--sans);text-align:center;color:var(--ink);
+  background:radial-gradient(circle at 34% 26%,#FFFFFF 0,rgba(255,255,255,.88) 46%,rgba(247,245,240,.92) 100%);
+  border:1px solid rgba(230,225,216,.96);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 16px 40px rgba(29,42,48,.10),0 2px 8px rgba(29,42,48,.05);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:opacity .45s ease,transform .55s cubic-bezier(.22,.8,.2,1),border-color .3s ease,box-shadow .3s ease}
+.core:hover{border-color:var(--bronze);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 20px 46px rgba(29,42,48,.13),0 0 0 6px rgba(154,124,78,.10);
+  transform:translate(-50%,-50%) scale(1.025)}
+.core:active{transform:translate(-50%,-50%) scale(.985)}
+.core:focus-visible{outline:2px solid var(--bronze);outline-offset:5px}
+.core-cap{font-size:clamp(11px,1.05vmin,12.5px);letter-spacing:.34em;text-indent:.34em;color:var(--muted);line-height:1.4;transition:.25s}
+.core-score{font-family:var(--mono);font-size:clamp(46px,6.4vmin,72px);font-weight:700;line-height:1.08;
+  letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.core-verdict{margin-top:0;font-size:clamp(12.5px,1.55vmin,16px);font-weight:600;letter-spacing:.04em;
+  color:var(--ink);white-space:nowrap;line-height:1.35}
+.core-cta{margin-top:clamp(6px,1.1vmin,11px);display:inline-flex;align-items:center;gap:4px;
+  font-size:clamp(11px,1.15vmin,12.5px);letter-spacing:.09em;color:var(--bronze);line-height:1.2;transition:.25s}
+.core-cta i{font-style:normal;font-family:var(--mono);font-size:1.15em}
+.core:hover .core-cta{color:var(--ink)}
+.core:hover .core-cap{color:var(--bronze)}
+.core.mini{pointer-events:none}
+.core-note{position:fixed;left:50%;z-index:5;transform:translateX(-50%);pointer-events:none;
+  top:calc(46% + clamp(86px,13.8vmin,134px) + clamp(13px,2.3vmin,24px));
+  font-size:clamp(12.5px,1.45vmin,14.5px);letter-spacing:.08em;color:var(--muted);white-space:nowrap;
+  transition:opacity .35s ease}
+body.panel-open .core-note{opacity:0}
+body.score-open #stage{opacity:0}
+body.score-open .panel{justify-content:center}
+body.score-open .sheet{width:min(1240px,calc(100vw - 32px));margin-left:0}
+.panel.score .pager{display:none}
+.score .sheet{border-top-color:var(--bronze);background:linear-gradient(180deg,rgba(154,124,78,.10) 0,rgba(154,124,78,.03) 190px,#FFFFFF 360px)}
+.score .p-eyebrow{color:var(--bronze)}
+.score .p-eyebrow .dot{background:var(--bronze);box-shadow:0 0 0 3px rgba(154,124,78,.16)}
+.score .p-eyebrow .layer{color:var(--ink);border-color:var(--line);background:rgba(29,42,48,.04)}
+.score .p-line mark{background:linear-gradient(transparent 60%,rgba(154,124,78,.24) 0)}
+.score .p-sec-head b{color:var(--bronze)}
+/* ===== 五维评分图（五轴雷达：每轴 0–1 分，红线＝0.5 分，判读在图右） ===== */
+.vchart{margin-top:10px;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(154,124,78,.05),rgba(255,255,255,0) 200px),#FFFEFC;
+  display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);column-gap:24px;align-items:center;
+  padding:12px 24px 0}
+.vc-radar{min-width:0;padding:2px 0 8px}
+.vc-radar svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+.rd-ring{fill:none;stroke:rgba(29,42,48,.13);stroke-width:1}
+.rd-ring.outer{fill:rgba(29,42,48,.022)}
+.rd-ring.thin{stroke:rgba(29,42,48,.085)}
+.rd-base{fill:rgba(180,69,58,.05);stroke:#B4453A;stroke-width:1.8;stroke-linejoin:round}
+.rd-spoke{stroke:rgba(29,42,48,.15);stroke-width:1}
+.rd-area{fill:rgba(154,124,78,.20);stroke:#9A7C4E;stroke-width:2.2;stroke-linejoin:round}
+.rd-dot{fill:#9A7C4E;stroke:#FFFEFC;stroke-width:1.6}
+.rd-tick{font-family:var(--mono);font-size:11px;fill:rgba(29,42,48,.52);text-anchor:middle;
+  paint-order:stroke;stroke:#FFFEFC;stroke-width:3.5px;stroke-linejoin:round}
+.rd-tick.half{fill:#B4453A;font-weight:700}
+.rd-name{font-family:var(--sans);font-size:16px;font-weight:700;fill:var(--ink);letter-spacing:.06em}
+.rd-score{font-family:var(--mono);font-size:19px;font-weight:700;fill:var(--bronze);letter-spacing:.01em}
+.vc-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 20px;margin-top:2px;font-size:12px;color:var(--muted);letter-spacing:.03em}
+.vc-legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.vc-legend i{flex:none;display:inline-block}
+.lg-red{width:22px;height:0;border-top:2px solid #B4453A}
+.lg-dot{width:9px;height:9px;border-radius:50%;background:#9A7C4E;box-shadow:0 0 0 2px rgba(154,124,78,.22)}
+.vc-side{min-width:0;padding:2px 0 10px}
+.vc-item{padding:10px 0 11px;border-top:1px dashed rgba(29,42,48,.12)}
+.vc-item:first-child{border-top:0;padding-top:2px}
+.vc-h{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.vc-h b{font-size:16.5px;font-weight:700;letter-spacing:.08em;color:var(--ink);line-height:1.3}
+.vc-h i{font-style:normal;font-family:var(--mono);font-size:20px;font-weight:700;color:var(--bronze);letter-spacing:.01em;line-height:1;font-variant-numeric:tabular-nums}
+.vc-h em{font-style:normal;font-size:11px;letter-spacing:.04em;color:var(--bronze);border:1px solid rgba(154,124,78,.4);
+  background:rgba(154,124,78,.08);border-radius:999px;padding:0 7px;line-height:1.75}
+.vc-sub{display:block;font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:1px}
+.vc-item p{margin:4px 0 0;font-size:13px;line-height:1.68;color:#3A474C}
+.hm-foot{grid-column:1 / -1;border-top:1px solid var(--line);background:rgba(154,124,78,.05);margin:0 -24px;padding:12px 24px 13px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 28px}
+.hm-rule{display:flex;gap:9px;align-items:baseline;min-width:0}
+.hm-rule em{flex:none;font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--bronze);white-space:nowrap}
+.hm-rule span{font-size:12px;line-height:1.62;color:var(--muted)}
+.hm-rule span b{color:var(--ink);font-weight:600}
+@media (max-width:1080px){
+  .vchart{grid-template-columns:1fr;padding:10px 20px 0}
+  .vc-radar{max-width:560px;margin:0 auto;width:100%}
+  .vc-side{padding-top:2px}
+  .hm-foot{margin:0 -20px;padding:12px 20px 13px}
+}
+@media (max-width:700px){
+  .vchart{padding:8px 14px 0}
+  .hm-foot{margin:0 -14px;padding:12px 14px 13px;grid-template-columns:1fr}
+}
+
+/* ============================================================
+   详情页阅读层（点击进入后的面板页）
+   一页 30 秒：一句结论 → 一张图 → 三条依据 → 一句必问 → 缺口 → 原文问答（折叠）
+   评分板的「五维评分图」雷达原样保留
+   ============================================================ */
+[hidden]{display:none !important}
+.d-subnav{display:inline-flex;flex-wrap:wrap;gap:4px;margin:20px 0 0;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.78)}
+.d-subnav button{appearance:none;border:0;background:transparent;font-family:var(--sans);font-size:15px;color:var(--muted);padding:7px 18px;border-radius:999px;cursor:pointer;transition:.2s;white-space:nowrap}
+.d-subnav button:hover{color:var(--ink)}
+.d-subnav button.active{background:var(--lc-ink);color:#fff;font-weight:600}
+.d-subnav.slim{margin-top:16px}
+.d-subnav.slim button{font-size:14px;padding:6px 15px}
+
+.d-sec{margin-top:26px}
+.d-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.d-h b{font-size:16px;font-weight:700;letter-spacing:.04em;color:var(--ink)}
+.d-h span{font-size:13px;color:var(--dim);letter-spacing:.02em}
+.d-note{margin-top:12px;font-size:15.5px;line-height:1.75;color:var(--muted)}
+.d-note b{color:var(--ink)}
+.d-src{margin-top:18px;font-size:13px;line-height:1.6;color:var(--dim)}
+
+.d-viz{margin-top:18px;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:#FBF9F6}
+
+/* 三条依据 */
+.d-facts{list-style:none;display:flex;flex-direction:column}
+.d-facts li{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+.d-facts li:first-child{border-top:0;padding-top:2px}
+.d-facts .n{flex:none;width:26px;height:26px;margin-top:2px;border-radius:50%;border:1px solid var(--lc-line);color:var(--lc-ink);font-family:var(--mono);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;background:#fff}
+.d-facts b{display:block;font-size:16.5px;font-weight:700;line-height:1.5;color:var(--ink);margin-bottom:2px}
+.d-facts span.t{display:block;font-size:15.5px;line-height:1.72;color:#3A474C}
+
+/* 一句必问 */
+.d-ask{margin-top:22px;display:flex;gap:14px;align-items:flex-start;padding:15px 20px;border-radius:14px;border:1px solid var(--lc-line);background:var(--lc-wash)}
+.d-ask .lab{flex:none;margin-top:2px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--lc-ink);background:#fff;border:1px solid var(--lc-line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.d-ask p{font-size:16.5px;line-height:1.62;font-weight:600;color:var(--ink)}
+
+/* 缺口小卡 */
+.d-gaps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.d-gap{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.d-gap .g{flex:none;margin-top:2px;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--lc-ink);background:var(--lc-wash);border:1px solid var(--lc-line);border-radius:6px;padding:1px 6px}
+.d-gap b{display:block;font-size:14.5px;font-weight:700;line-height:1.45;color:var(--ink)}
+.d-gap span.q{display:block;margin-top:2px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+
+/* 原文问答（折叠） */
+.d-qa{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+
+/* 风险四卡（看风险，无图） */
+.d-risks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.d-risk{padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.d-risk .g{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--lc-ink);background:var(--lc-wash);border:1px solid var(--lc-line);border-radius:6px;padding:1px 6px}
+.d-risk b{display:block;margin-top:8px;font-size:16px;font-weight:700;color:var(--ink)}
+.d-risk p{margin-top:4px;font-size:14.5px;line-height:1.6;color:var(--muted)}
+
+/* JD 逐句 */
+.jdrow{padding:16px 0;border-top:1px solid var(--line)}
+.jdrow:first-of-type{border-top:0;padding-top:4px}
+.jdrow-o{font-size:14px;line-height:1.7;color:var(--dim);padding-left:12px;border-left:2px solid var(--line)}
+.jdrow-o .jdnum{display:inline-block;margin-right:8px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--dim)}
+.jdrow-p{margin-top:8px;font-size:17px;line-height:1.62;font-weight:700;color:var(--ink)}
+.jdrow-s{margin-top:5px;font-size:14.5px;line-height:1.6;color:var(--muted)}
+.jdrow-s b{margin-right:8px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--lc-ink);border:1px solid var(--lc-line);background:var(--lc-wash);border-radius:999px;padding:1px 8px}
+
+/* 岗位的一天 */
+.d-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.d-slot{padding:14px 16px;border:1px dashed var(--line);border-radius:12px;background:#FBF9F6}
+.d-slot b{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.d-slot span{display:block;margin-top:4px;font-size:18px;font-weight:700;color:var(--dim)}
+.d-chain{list-style:none;display:flex;flex-direction:column;gap:9px}
+.d-chain li{display:flex;gap:12px;align-items:flex-start}
+.d-chain .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--lc-wash);border:1px solid var(--lc-line);color:var(--lc-ink);font-family:var(--mono);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.d-chain p{font-size:15.5px;line-height:1.68;color:#3A474C}
+.d-chain b{color:var(--ink)}
+.d-six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.d-tile{padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.d-tile i{font-style:normal;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--dim)}
+.d-tile b{display:block;margin-top:4px;font-size:16px;font-weight:700;color:var(--ink)}
+.d-tile p{margin-top:3px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+
+@media (max-width:860px){
+  .d-gaps,.d-risks,.d-six{grid-template-columns:1fr}
+  .d-slots{grid-template-columns:1fr}
+}
+
+</style>
+<style>/* ===== 评分板（大白话版） ===== */
+.sb{color:var(--ink);font-family:var(--sans)}
+.sb-eyebrow{display:flex;align-items:center;gap:10px;font-size:13.5px;letter-spacing:.08em;color:var(--muted);flex-wrap:wrap}
+.sb-eyebrow b{color:var(--ink);font-size:15px;letter-spacing:.06em}
+.sb-eyebrow em{font-style:normal;color:var(--dim)}
+.sb-dot{width:6px;height:6px;border-radius:50%;background:var(--bronze)}
+.sb-pill{font-size:12px;padding:1px 9px;border-radius:999px;border:1px solid rgba(30,71,80,.32);background:rgba(30,71,80,.06);color:#1E4750}
+.sb-hero{margin-top:14px;display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:16px 22px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.sb-hs{text-align:center;padding-right:22px;border-right:1px solid var(--line)}
+.sb-hs .v{font-size:42px;font-weight:700;line-height:1.1;letter-spacing:.04em;white-space:nowrap}
+.sb-hs .sub{margin-top:9px;font-size:13px;color:var(--bronze);font-weight:600}
+.sb-hm h2{margin:0 0 8px;font-size:23px;line-height:1.4;font-weight:700}
+.sb-hm h2 mark{background:linear-gradient(transparent 62%,rgba(168,117,43,.24) 0);color:inherit;padding:0 2px}
+.sb-why{font-size:13.5px;color:#3A474C;line-height:1.65;margin-bottom:6px}
+.sb-calc{font-size:12.5px;color:var(--muted)}
+.sb-hc{border-left:1px solid var(--line);padding-left:20px;min-width:186px}
+.sb-hc .t{font-size:12px;color:var(--muted)}
+.sb-hc .v2{margin-top:5px;font-size:20px;font-weight:700;color:var(--bronze)}
+.sb-hc .gate{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6}
+.sb-sec{margin-top:20px}
+.sb-sec-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sb-sec-h b{font-size:17px}
+.sb-sec-h .sb-hint{font-size:12.5px;color:var(--muted)}
+.sb-ledger{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.sb-radar{padding:8px 10px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.sb-radar svg{display:block;width:100%;height:auto;max-width:470px;margin:0 auto}
+.rd-band{fill:rgba(154,124,78,.12);stroke:none}
+.rd-band-hole{fill:#FFFFFF;stroke:rgba(154,124,78,.30);stroke-width:1}
+.sb-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:2px;font-size:12px;color:var(--muted)}
+.sb-legend span{display:inline-flex;align-items:center;gap:6px}
+.sb-lg-band{width:18px;height:11px;border-radius:2px;background:rgba(154,124,78,.2);border:1px solid rgba(154,124,78,.45)}
+.sb-lg-red{width:20px;height:0;border-top:2px solid var(--seal)}
+.sb-lg-dot{width:9px;height:9px;border-radius:50%;background:var(--bronze)}
+.sb-list{padding:6px 20px}
+details.sb-item{border-bottom:1px dashed rgba(29,42,48,.14)}
+details.sb-item:last-child{border-bottom:0}
+details.sb-item summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:9px 2px}
+details.sb-item summary::-webkit-details-marker{display:none}
+.sb-top{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.sb-top b{font-size:16.5px}
+.sb-top .q{font-size:12px;color:var(--muted)}
+.sb-score{display:flex;align-items:center;gap:7px}
+.sb-score i{font-style:normal;font-family:var(--mono);font-size:23px;font-weight:700;color:var(--bronze)}
+.sb-cap{font-size:11px;color:var(--bronze);border:1px solid rgba(154,124,78,.38);background:rgba(154,124,78,.08);border-radius:999px;padding:0 7px;line-height:1.8}
+.sb-one{grid-column:1/-1;font-size:13.5px;line-height:1.55;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sb-one .more{font-size:11px;color:var(--dim)}
+details.sb-item[open] .more{color:var(--bronze)}
+.sb-full{font-size:12.5px;line-height:1.8;color:var(--muted);background:var(--paper-soft);border-left:2px solid var(--bronze);padding:9px 12px;margin:0 2px 12px;border-radius:0 8px 8px 0}
+.sb-gaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sb-gap-c{border:1px solid var(--line);border-radius:14px;background:#fff;padding:13px 15px}
+.sb-gt{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700}
+.sb-gi{width:20px;height:20px;border-radius:50%;background:var(--earth-wash);color:var(--bronze);font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sb-gap-c p{margin:8px 0 0;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.sb-caveat{margin:10px 0 12px;font-size:12.5px;color:var(--muted);line-height:1.65;padding:9px 14px;border-radius:10px;background:var(--paper-soft);border:1px dashed var(--line)}
+.sb-act{border:1px solid var(--wood);border-left:5px solid var(--wood);background:var(--wood-wash);border-radius:14px;padding:14px 20px}
+.sb-lead{font-size:15px;font-weight:700;line-height:1.6}
+.sb-q{margin-top:10px;padding-top:11px;border-top:1px dashed rgba(46,107,82,.35);font-size:14.5px;line-height:1.7}
+.sb-tag{display:inline-block;margin-right:8px;font-size:12px;font-weight:700;color:#fff;background:var(--wood);border-radius:6px;padding:1px 8px}
+details.sb-qa{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+details.sb-qa summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 16px;font-size:14.5px;font-weight:600}
+details.sb-qa summary::-webkit-details-marker{display:none}
+.sb-qm{width:22px;height:22px;border-radius:50%;border:1px solid rgba(154,124,78,.55);color:var(--bronze);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.sb-chev{margin-left:auto;color:var(--dim);font-weight:400;transition:transform .25s}
+details.sb-qa[open] .sb-chev{transform:rotate(45deg);color:var(--bronze)}
+.sb-qa-body{padding:0 18px 14px 50px;font-size:14px;line-height:1.85;color:#3A474C}
+.sb-qa-body ol{margin:0;padding-left:18px}
+.sb-qa-body li{margin:6px 0}
+.sb-srcnote{margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--paper-soft);font-size:12px;color:var(--muted)}
+.sb-foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:1080px){
+  .sb-hero{grid-template-columns:1fr}
+  .sb-hs{text-align:left;border-right:0;border-bottom:1px solid var(--line);padding:0 0 10px}
+  .sb-hc{border-left:0;padding-left:0}
+  .sb-ledger{grid-template-columns:1fr}
+  .sb-radar{border-right:0;border-bottom:1px solid var(--line)}
+  .sb-gaps{grid-template-columns:1fr}
+  .sb-qa-body{padding-left:20px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="stage"></canvas>
+
+<header class="hud">
+  <div class="brand"><span class="brand-dot"></span>云岭精工（虚构演示企业） × 制造数字化项目经理<span class="brand-sep">/</span><span class="brand-sub">反向尽调 · 立体视角</span></div>
+  <div class="hud-r">
+    <button class="score-entry mod-hot" id="jdEntry" type="button">JD 逐项解读<span>›</span></button>
+    <button class="score-entry mod-hot" id="dayEntry" type="button">岗位的一天<span>›</span></button>
+    <button class="score-entry" id="scoreEntry" type="button">综合评分<span>›</span></button>
+  </div>
+</header>
+
+<button class="core" id="core" type="button" aria-label="综合评分 0.58 · 谨慎去，点击查看综合评分板">
+  <span class="core-cap">综合评分</span>
+  <span class="core-score">0.58</span>
+  <span class="core-verdict">谨慎去</span>
+  <span class="core-cta">点击看评分板<i>›</i></span>
+</button>
+<div class="core-note" id="coreNote">岗位本身对口 · 产线扩张有动作 · 宣传与员工说法有出入 · 薪酬带宽待确认</div>
+
+<div class="hint" id="hint">拖动旋转 · 点击任一视角看判断</div>
+
+<nav class="dock" id="dock" aria-label="六个视角"></nav>
+
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="sheet">
+    <div class="panel-top">
+      <button class="back" id="backBtn">← 回看全景</button>
+      <div class="pager">
+        <button class="pg" id="prevBtn" type="button" aria-label="上一个视角">‹</button>
+        <span class="pg-txt" id="pgTxt"></span>
+        <button class="pg" id="nextBtn" type="button" aria-label="下一个视角">›</button>
+      </div>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </div>
+</aside>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   1. 数据：六个视角（求职者看同一份 offer 的六个方位）
+   全部数字与引文来自 report.md（2026-11-21 封存版）
+   ============================================================ */
+
+var BASE = { 经济:0.54, 政治:0.57, 哲学:0.57, 历史:0.50, 军事:0.60 };
+var DIMS = ['经济','政治','哲学','历史','军事'];
+
+var LENS = {
+  company:{ ink:'#2B5A86', rgb:'43,90,134' },
+  role:   { ink:'#2E6B52', rgb:'46,107,82' },
+  track:  { ink:'#A8752B', rgb:'168,117,43' },
+  self:   { ink:'#6E4A7E', rgb:'110,74,126' },
+  risk:   { ink:'#B4453A', rgb:'180,69,58' },
+  next:   { ink:'#0F6B6E', rgb:'15,107,110' }
+};
+var LENS_NEUTRAL = { ink:'#5B6B72', rgb:'91,107,114' };
+function lensOf(id){ return LENS[id] || LENS_NEUTRAL; }
+
+var COMPANY_VIZ = "<div class=\"viz-title\"><span>公司对外资料里的规模与扩产动作（演示虚构数据）</span><span>工商公开摘要 + 官网介绍整理，非审计财报</span></div><div class=\"jd\"><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">成立年限</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:62%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">11 年</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">员工数（版本 A）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:42%;background:linear-gradient(90deg,rgba(142,90,46,.3),rgba(142,90,46,.8))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约 800 人</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">员工数（版本 B）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:78%;background:linear-gradient(90deg,rgba(180,69,58,.25),rgba(180,69,58,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约 1500 人</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">近两年新产线备案</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:55%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">2 条</span></div></div><div class=\"jd-foot\">读图提醒：员工数两个版本可能一个算社保在缴、一个算含外包的总人数，只是推测，要当面问 HR 正式在册多少人。</div><div class=\"vtags\"><span class=\"vtag ok\">成立 11 年</span><span class=\"vtag warn\">非上市无财报</span><span class=\"vtag amb\">人数两说</span></div>";
+var ROLE_VIZ = "<div class=\"viz-title\"><span>这份 JD 的篇幅分配（虚构示例文本）</span><span>职责部分接近全文一半，结构完整</span></div><div class=\"jd\"><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">岗位职责</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:48%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约一半</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">任职要求</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:33%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约三分之一</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">公司与福利介绍</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:19%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">近两成</span></div></div><div class=\"jd-foot\">原句栏保留 JD 行业术语（MES、ERP、UAT 等），右侧「人话」与「潜台词」用招聘方和 HR 沟通时的口语解释。</div>";
+var TRACK_VIZ = "<div class=\"viz-title\"><span>同类制造数字化项目经理公开报价区间（演示虚构示例）</span><span>同城同类岗位公开挂牌价整理，非实际 offer 承诺</span></div><div class=\"jd\"><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">本岗位（版本 A）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:55%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">18–25K</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">本岗位（版本 B）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:62%;background:linear-gradient(90deg,rgba(46,107,82,.25),rgba(46,107,82,.65))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">20–25K</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">同城同类岗位低位</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:48%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">16–22K</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">同城同类岗位高位</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:72%;background:linear-gradient(90deg,rgba(46,107,82,.35),rgba(46,107,82,.85))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">22–30K</span></div></div><div class=\"jd-foot\">报价对比仅看月薪区间，真正比收入要把「13 薪是否保底、年终奖几个月、公积金基数」一起算。</div>";
+var SELF_VIZ = "<div class=\"viz-title\"><span>虚拟候选人示例 × JD 要求逐条对照</span><span>演示专用虚构履历（非真实个人履历）</span></div><div style=\"display:flex;flex-direction:column;gap:8px\"><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">本科及以上、信息管理相关专业</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#2E6B52;background:#E7F0EB\">符合</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历：工业工程本科，统招全日制（虚构设定）</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">5 年以上制造业信息化项目经验</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#2E6B52;background:#E7F0EB\">符合</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历：8 年制造信息化经历，在两家离散制造厂待过</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">独立负责过 MES 从实施到上线</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#8E631F;background:#F6EEE1\">要会讲证据</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历参与过 2 个 MES 项目，但简历原句写的是「协助推进」，面试要改成「你具体拍板了什么」</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">熟悉 ERP 与 MES 接口对接逻辑</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#2E6B52;background:#E7F0EB\">基本符合</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历做过工单与库存数据同步，懂常见接口报错排查</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">英语读写能力（加分项）</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#B4453A;background:#F9ECEA\">一般</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历日常看英文文档没问题、口语一般；好在这条是加分项不是硬门槛</span></div></div><div class=\"jd-foot\" style=\"margin-top:10px\">说明：本对照表中的候选人条件全部为虚构示例，仅用于演示「有简历时这一页长什么样」。</div>";
+var NEXT_VIZ = "<div class=\"viz-title\"><span>推进节奏：三步走（演示）</span><span>按对方反馈决定下一步</span></div><div class=\"jd-salary\" style=\"margin-top:0;border-top:0;padding-top:4px;display:block;line-height:2\"><b>第 1 步 · 给 HR 发消息（今天就能发）</b>：问清两版薪资以哪版为准、固定与浮动比例、汇报职位、面试共几轮。<br><b>第 2 步 · 业务面试时（问未来上级）</b>：问「今年必须上线的车间是哪几个？上线期周末怎么安排？信息部自有团队几个人？」<br><b>第 3 步 · 谈 offer 时（落到纸面）</b>：核对月薪数字、13 薪发放条件、试用期比例与转正标准，口头承诺写进录用通知。</div>";
+
+
+var ANGLES = [
+  {
+    "id": "company",
+    "no": "01",
+    "name": "看公司",
+    "layer": "",
+    "layerCls": "fact",
+    "sub": "成立 11 年 · 产线在扩 · 人数两个说法",
+    "line": "工厂主业在正常扩产、活儿有来源；但<mark>员工人数和加班说法前后对不齐</mark>，看公司时要多留个心眼。",
+    "viz": "<div class=\"viz-title\"><span>公司对外资料里的规模与扩产动作（演示虚构数据）</span><span>工商公开摘要 + 官网介绍整理，非审计财报</span></div><div class=\"jd\"><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">成立年限</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:62%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">11 年</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">员工数（版本 A）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:42%;background:linear-gradient(90deg,rgba(142,90,46,.3),rgba(142,90,46,.8))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约 800 人</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">员工数（版本 B）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:78%;background:linear-gradient(90deg,rgba(180,69,58,.25),rgba(180,69,58,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约 1500 人</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">近两年新产线备案</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:55%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">2 条</span></div></div><div class=\"jd-foot\">读图提醒：员工数两个版本可能一个算社保在缴、一个算含外包的总人数，只是推测，要当面问 HR 正式在册多少人。</div><div class=\"vtags\"><span class=\"vtag ok\">成立 11 年</span><span class=\"vtag warn\">非上市无财报</span><span class=\"vtag amb\">人数两说</span></div>",
+    "drills": []
+  },
+  {
+    "id": "role",
+    "no": "02",
+    "name": "看岗位",
+    "layer": "",
+    "layerCls": "fact",
+    "sub": "职责写得实 · 两版工资差一点 · 原句翻译见下方",
+    "line": "这份 JD 不是空话套话，<mark>写清了要做 MES 落地和跨部门拉通</mark>；重点核对两版薪酬和隐藏的项目强度。",
+    "viz": "<div class=\"viz-title\"><span>这份 JD 的篇幅分配（虚构示例文本）</span><span>职责部分接近全文一半，结构完整</span></div><div class=\"jd\"><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">岗位职责</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:48%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约一半</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">任职要求</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:33%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约三分之一</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">公司与福利介绍</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:19%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">近两成</span></div></div><div class=\"jd-foot\">原句栏保留 JD 行业术语（MES、ERP、UAT 等），右侧「人话」与「潜台词」用招聘方和 HR 沟通时的口语解释。</div>",
+    "drills": []
+  },
+  {
+    "id": "track",
+    "no": "03",
+    "name": "看赛道",
+    "layer": "",
+    "layerCls": "reason",
+    "sub": "制造数字化是刚需 · 岗位跟着项目走 · 外部报价可查",
+    "line": "工厂上 MES 和接 ERP 是这几年的常见投入，<mark>这类项目经理在外面跳槽有市场</mark>，不完全绑死在一家公司。",
+    "viz": "<div class=\"viz-title\"><span>同类制造数字化项目经理公开报价区间（演示虚构示例）</span><span>同城同类岗位公开挂牌价整理，非实际 offer 承诺</span></div><div class=\"jd\"><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">本岗位（版本 A）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:55%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">18–25K</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">本岗位（版本 B）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:62%;background:linear-gradient(90deg,rgba(46,107,82,.25),rgba(46,107,82,.65))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">20–25K</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">同城同类岗位低位</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:48%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">16–22K</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">同城同类岗位高位</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:72%;background:linear-gradient(90deg,rgba(46,107,82,.35),rgba(46,107,82,.85))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">22–30K</span></div></div><div class=\"jd-foot\">报价对比仅看月薪区间，真正比收入要把「13 薪是否保底、年终奖几个月、公积金基数」一起算。</div>",
+    "drills": []
+  },
+  {
+    "id": "self",
+    "no": "04",
+    "name": "看自己",
+    "layer": "",
+    "layerCls": "reason",
+    "sub": "示例履历对照 · 硬技能对得上 · 英语不是门槛",
+    "line": "拿虚构示例履历逐条对：<mark>五项硬要求里四项直接匹配</mark>，唯一要补的是现场讲清「你怎么管供应商」。",
+    "viz": "<div class=\"viz-title\"><span>虚拟候选人示例 × JD 要求逐条对照</span><span>演示专用虚构履历（非真实个人履历）</span></div><div style=\"display:flex;flex-direction:column;gap:8px\"><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">本科及以上、信息管理相关专业</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#2E6B52;background:#E7F0EB\">符合</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历：工业工程本科，统招全日制（虚构设定）</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">5 年以上制造业信息化项目经验</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#2E6B52;background:#E7F0EB\">符合</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历：8 年制造信息化经历，在两家离散制造厂待过</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">独立负责过 MES 从实施到上线</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#8E631F;background:#F6EEE1\">要会讲证据</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历参与过 2 个 MES 项目，但简历原句写的是「协助推进」，面试要改成「你具体拍板了什么」</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">熟悉 ERP 与 MES 接口对接逻辑</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#2E6B52;background:#E7F0EB\">基本符合</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历做过工单与库存数据同步，懂常见接口报错排查</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">英语读写能力（加分项）</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#B4453A;background:#F9ECEA\">一般</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历日常看英文文档没问题、口语一般；好在这条是加分项不是硬门槛</span></div></div><div class=\"jd-foot\" style=\"margin-top:10px\">说明：本对照表中的候选人条件全部为虚构示例，仅用于演示「有简历时这一页长什么样」。</div>",
+    "drills": []
+  },
+  {
+    "id": "risk",
+    "no": "05",
+    "name": "看风险",
+    "layer": "",
+    "layerCls": "decide",
+    "sub": "加班说法冲突 · 薪酬版本不一 · 汇报线空白",
+    "line": "这活儿本身能干，真正的风险在<mark>「进去以后强度比想的大、拍板的人不明确」</mark>。",
+    "viz": "",
+    "drills": []
+  },
+  {
+    "id": "next",
+    "no": "06",
+    "name": "看下一步",
+    "layer": "",
+    "layerCls": "decide",
+    "sub": "先发一条消息问底价 · 面试问具体数字 · offer 看三行字",
+    "line": "下一步不用想太复杂：先把<mark>薪酬构成、加班次数、直属上级</mark>三件事问清楚，再决定投多少精力。",
+    "viz": "<div class=\"viz-title\"><span>推进节奏：三步走（演示）</span><span>按对方反馈决定下一步</span></div><div class=\"jd-salary\" style=\"margin-top:0;border-top:0;padding-top:4px;display:block;line-height:2\"><b>第 1 步 · 给 HR 发消息（今天就能发）</b>：问清两版薪资以哪版为准、固定与浮动比例、汇报职位、面试共几轮。<br><b>第 2 步 · 业务面试时（问未来上级）</b>：问「今年必须上线的车间是哪几个？上线期周末怎么安排？信息部自有团队几个人？」<br><b>第 3 步 · 谈 offer 时（落到纸面）</b>：核对月薪数字、13 薪发放条件、试用期比例与转正标准，口头承诺写进录用通知。</div>",
+    "drills": []
+  }
+];
+
+
+
+var DIM_DEFS = [{"k":"经济","v":0.62},{"k":"政治","v":0.58},{"k":"哲学","v":0.46},{"k":"历史","v":0.54},{"k":"军事","v":0.71}];
+var RISK_CARDS = "<div class=\"d-risks\"><div class=\"d-risk\"><span class=\"g\">1</span><b>宣传与体验有出入</b><p>官网写双休为主，员工评价提到上线期周末驻厂，两边说法不一致。</p></div><div class=\"d-risk\"><span class=\"g\">2</span><b>底薪两版差 2K</b><p>同一岗位在一个平台写 18–25K，另一个平台写 20–25K，要确认以哪版为准。</p></div><div class=\"d-risk\"><span class=\"g\">3</span><b>汇报对象没写</b><p>JD 未写直属上级；推车间改流程如果没有高层背书，活会很难推。</p></div><div class=\"d-risk\"><span class=\"g\">4</span><b>上线期强度未知</b><p>一年上线几次、每次驻厂多久、有没有调休或加班费，公开信息都查不到。</p></div></div>";
+var JD_DATA = {"note":"这份 JD（虚构示例文本）结构清楚：五条职责、六条要求，职责篇幅接近全文一半；「MES 蓝图、UAT」等行话保留在「原句」栏，右边用人话翻译。","dutyTab":"5 条工作职责","reqTab":"6 条任职要求","duty":[["1、负责公司 MES 系统实施项目的整体推进，协调内部业务部门与外部实施商，确保项目按蓝图计划上线。","你是 MES 项目的大管家：外面软件公司派人来装系统，厂里生产、仓库、品质各部门提需求，你负责在中间排进度、催两边、解决扯皮，保证按期上线。","「协调外部实施商」意味着活儿主要不是你亲手写代码，而是管供应商和催内部人；供应商好不好用、公司肯不肯给钱加人，直接决定你的累不累。"],["2、梳理车间生产业务流程，完成 AS-IS 现状调研与 TO-BE 流程设计，输出需求规格说明书并组织评审。","去车间看工人现在怎么干活、怎么记工单，画出流程图，再设计系统里改成怎么流转，写成需求文档让各部门点头签字。","「组织评审」听着正式，实际是拉着生产主任、仓库主管开会吵架改流程；人家凭什么按你的新流程改，很考验沟通和高层支持。"],["3、负责 MES 与 ERP、WMS 等周边系统的接口需求确认与联调跟踪，推动异常问题闭环解决。","MES 不是孤岛：生产工单要从 ERP 传过来，做完入库要传给仓库系统；你要盯着技术团队把这些接口调通，报错数据对不上时追到底。","你不一定要会写接口代码，但得看得懂数据流、知道卡在哪一环，否则系统出问题时你只会被两边技术人员来回推。"],["4、组织 UAT 测试、用户操作培训与上线切换演练，编制上线方案及应急预案。","系统正式启用前，先让车间关键用户按真实操作练一遍（UAT），教会班组长怎么用，提前演练正式切换，万一出问题知道怎么退回老办法。","这一条明写了「上线切换演练」，基本对应「上线那几晚可能要熬夜、周末可能要加班」，面试正好拿这条问具体安排。"],["5、跟踪系统上线后的运行效果，收集车间反馈并推动二期功能优化，定期向管理层汇报项目进展。","上线不是结束：工人用得顺不顺、数据准不准，你要持续收集意见排优先级做二期改进，还要定期给领导做汇报。","「定期向管理层汇报」说明老板会看进度；问清楚是按月例会汇报还是天天追着要日报，能感受出管理风格。"]],"req":[["1、本科及以上学历，信息管理、工业工程、计算机或机械制造相关专业优先。","统招本科就达标；专业放宽到了工业工程、机械制造等四个方向，不是只招计算机科班。","「优先」不是硬卡——如果你是非相关专业但有 5 年以上 MES 实战经验，一般也可以投，用项目经历说话。"],["2、5 年以上制造业信息化项目实施经验，至少独立负责过 2 个完整 MES 项目周期。","要在工厂里干满 5 年信息化，而且得有两个从头跟到尾的 MES 项目是你挑大梁做的。","「独立负责过 2 个完整周期」是最硬的一条门槛：只在边上帮过忙的不算，面试一定会追问你在项目里具体拍板了什么。"],["3、熟悉离散制造车间作业流程，了解工单管理、报工采集、质量追溯等业务场景。","得懂车间里从派工单到工人扫码报工、再到出了质量问题能倒查批次的整套逻辑。","这是用来筛「只懂软件不懂工厂」的人的；面试前准备一两个你在车间处理过的具体业务场景讲给他听。"],["4、熟悉 ERP（如 SAP、用友、金蝶）与 MES 集成逻辑，了解常见接口方式（API、中间表等）。","主流 ERP 软件的订单、物料、库存逻辑要熟，知道系统和系统之间怎么传数据。","括号里的 API、中间表是技术常识门槛，面试可能会让你口述一个「ERP 下工单给 MES」的数据流程，提前画一遍流程图就稳了。"],["5、具备良好的跨部门沟通协调能力和抗压能力，能承受项目上线阶段的高强度工作。","要能搞定不同部门的扯皮，上线那阵子活儿多、节奏紧、扛得住。","「能承受高强度工作」是全篇最需要警惕的一句潜台词：强度有多大、持续多久，必须靠面试追问具体数字，不能只看字面。"],["6、有英语读写能力、持有 PMP 证书或熟悉低代码平台者更佳。","这三样都是加分项，不是必须项：会看英文资料更好，有 PMP 证更好，碰过低代码工具也更好。","缺这三样完全可以投；反过来如果你有 PMP 或低代码经验，面试时主动提一嘴，能帮你往薪资区间中上段谈。"]],"dutyFoot":"五条职责串起来就是一句话：管供应商、理车间流程、打通系统接口、保上线、做二期——重点看你愿不愿意做「人和流程」的活儿。","reqFoot":"真正卡人的是第 2 条（2 个完整 MES 周期）和第 3 条（懂车间流程）；学历专业和英语 PMP 都相对有弹性。","src":"来源：本页 JD 为纯虚构演示文本（不来自任何真实招聘启事）；原句刻意保留行业术语以演示双轨体例"};
+var DAY_DATA = {"lead":"先说实话：这岗位上午、下午的时间具体怎么分，公开材料还原不出来。","note":"本演示没有任何在职员工的一天实拍记录，也不编造会议占几成、现场占几成。下面只按 JD 明写的职责还原「大概围着哪几件事转」，具体节奏留给你去面试问。","slots":[["上午","无法估算"],["下午","无法估算"],["晚间 / 上线切换","无法估算"]],"whySub":"从 JD 职能定位与部门设置推导（虚构演示）","chain":["厂里上了自动化产线、又有了 ERP，但车间现场派工和报工还靠纸质单和 Excel，账实老是对不上（背景缺口）。","老板决定上 MES 把车间数据管起来，但内部业务部门不懂软件、外部软件公司不懂车间工艺，两头说不到一块儿（为什么需要这个岗）。","于是招一个懂制造流程又会管项目的人，替信息部把实施商管住、把车间各部门拉到一起，把一期 MES 按期推上线（这个岗存在的理由）。"],"sixTitle":"日常围着这六件事转","sixSub":"来源：JD 五条职责与要求拆解（演示体例，非员工实拍）","six":[["跟实施商对进度","早上或例会核对项目计划表：哪个模块延期了、开发环境为什么还没搭好，盯着外部项目经理给说法。"],["下车间对流程","去车间找班组长确认报工节点、扫码枪摆放位置，把纸面流程图改成工人真能操作的步骤。"],["拉会拍板争议","生产部想少录数据、品质部想多卡一道检验，两边需求冲突时拉到一起把规则定下来并写进纪要。"],["盯接口和测试单","跟进 MES 和 ERP 之间的工单同步问题，整理测试清单，催技术顾问把报错的单修掉。"],["写方案和汇报材料","写上线切换方案、应急预案、周报月报，准备给管理层汇报的 PPT——文案工作占多少看公司要求。"],["培训与上线保障","给车间班组长做系统操作培训；到了切换周，现场盯数据迁移、处理突发报错直到产线顺起来。"]],"paceTitle":"忙不忙、加不加班","paceSub":"现有信息存在冲突，无法给出定论","paceText":"官网宣传写「双休为主」，员工匿名评价写「上线期周末驻厂」，两边都对得上各自主张，但对不上彼此。可以确定的是：正常推进期以项目例会、需求沟通和文档为主；到了 UAT 收尾与正式上线切换周，强度大概率明显高于平时。一年有几个切换周、周末加班有没有调休或加班费，必须当面问出具体次数。","ask":"① 过去一年咱们 MES 项目上线了几次？上线那一周一般晚上和周末怎么安排？② 上线后的加班会给调休或者加班费吗，平时一个月有几个周末需要来厂里？","src":"来源：虚构职位说明拆解；本页不编造时间占比，时间分配查不到一律写「无法估算」"};
+var SCORE_DATA = {"heroVerdict":"谨慎去","heroSub":"带一块明显短板 · 把待遇和工作强度问清再决定","headline":"岗位匹配度是长板，但<mark>「公司说的和员工说的是否一致」只有 0.46</mark>，拖住了结论。","why":"这一档不是看平均分高低。岗位本身（军事 0.71）和你的条件对得上、外部同类岗位也有公开报价；但公司官网写「双休为主、不鼓励加班」，好几条员工评价却说「系统上线期周末要驻厂」，两边对不上，这一项掉到了 0.5 以下，结论就只能先停在「谨慎去」。","calc":"0.58 只是这五个分数的平均值（2.91 ÷ 5 ≈ 0.58），方便你比大小，不决定上面的结论","confTitle":"初步结论","confNote":"每个方面都查到了基本信息<br>够判断方向，内部细节还要靠面试核实","ledger":[{"k":"经济","v":"0.62","q":"公司赚不赚钱、能不能按时发工资","cap":"","one":"主业订单连续增长、厂区有扩建备案，但没上市，具体利润和现金流看不到","full":"起评 0.50 加了 0.12 到 0.62：公开资料显示这家虚构企业近两年新增了两条产线备案（+0.06），招聘网站上常年挂出的操作岗数量没有明显收缩（+0.03），合作方公开招标里能看到它的供货记录（+0.03）。没往上加的原因：非上市企业不公开利润表和现金流量表，赚多少、手头现金紧不紧外面算不出来。"},{"k":"政治","v":"0.58","q":"谁说了算、你进去向谁汇报","cap":"文件不够 3 份","one":"股权结构简单、负责人近年稳定，但 JD 没写直属上级是谁","full":"起评 0.50 加 0.08 到 0.58：工商变更记录显示创始人近几年没有退出，管理层名单变动少（+0.05）；公开招聘页能看到清晰的部门划分（+0.03）。硬文件数量只有两份，达不到把这项推上高分的材料厚度；而且这份 JD 从头到尾没写汇报对象。"},{"k":"哲学","v":"0.46","q":"公司对外说的和内部做的是否一致","cap":"最高 0.55","one":"官网强调「双休为主」，多条员工评价却提到上线期周末驻厂","full":"这一项是拉低结论的主因。起评 0.50：① 官网招聘页与校园宣讲稿都写「双休为主、不鼓励无效加班」，两处说法一致（+0.06）；② 但员工匿名评价里反复提到「MES 切换那几周周末基本都在车间」，与官方说法冲突（−0.10）。两项相抵后净减，落到 0.46，并触发「材料冲突时分数最高不超过 0.55」的限制。"},{"k":"历史","v":"0.54","q":"公司开了多久、队伍是否稳定","cap":"按 0.55 看待","one":"成立 11 年算扎实，但员工总数有两个版本对不上","full":"起评 0.50 到 0.54：成立时间超过十年、老厂区一直在运转（+0.06）；主要客户合作年限较长（+0.02）。扣分项是员工总数在工商年报和招聘简介里相差近一倍（−0.04），因为材料前后打架，这项在定结论时只按 0.55 的中间值看待，不算优势项。"},{"k":"军事","v":"0.71","q":"这个岗位值不值钱、跟你配不配","cap":"","one":"JD 职责写得细、跨 MES 与业务两边，外部同类岗位给价透明","full":"起评 0.50 加 0.21 到 0.71：JD 把要做的系统模块和实施阶段写得具体，不是空泛的「负责数字化」（+0.08）；同类制造信息化项目经理在公开渠道有连续多个报价例子可参考（+0.07）；岗位要求的年限和技能与常见信息化背景吻合（+0.06）。扣分风险在于上线期出差和驻厂强度没写进 JD。"}],"sec3Title":"为什么只是初步结论：有三件事公开网页查不到","sec3Hint":"这三件事直接关系到你的工资条和周末怎么过","gaps":[["一年到手能拿多少","JD 只写了 18–25K·13 薪，没写浮动绩效占几成、项目奖金怎么发；底薪两版招聘页还差 2K，要确认按哪版算。"],["上线期到底加不加班","官网说双休为主、员工说切换期周末驻厂——上线一年有几次、一次持续多久、给不给调休或加班费，只能问内部人。"],["进去了向谁汇报","岗位挂在信息部下面，但上面还有生产副总和总经理两层；数字化项目要推车间改流程，没有高层拍板会很难做。"]],"caveat":"本页为公开演示样张，候选人对照使用的是虚构示例履历（8 年制造信息化经验），不代表任何真实求职者的个人条件；正式报告若有你的简历，会按你的真实履历逐条重算。","actLead":"查不到的事只能靠当面问，最要紧的是把「钱、班、人」三件事问成具体数字：","hrTag":"面试问 HR","hrQ":"① 这个岗位固定月薪和浮动绩效的比例是多少？② 过去一年 MES 项目上线时，团队周末加班平均有几次、怎么调休？","qas":[{"q":"平均值 0.58 看着不低，为什么还要「谨慎去」？","a":"因为五个分数不是各打五十大板取平均来决定去不去，而是先看有没有拖后腿的短板。「言行一致」0.46 已经掉到 0.5 以下，说明对外宣传的说法和员工实际体验有冲突。<br>这种情况下哪怕岗位匹配（0.71）不错，也只能先给「谨慎去」，提醒你去面试时重点把冲突的地方问明白，而不是直接放心去。","src":"来源：演示评估报告「四档结论判定」与「五维评分账本」栏目"},{"q":"哲学这项 0.46 和「最高 0.55」标签是什么意思？","a":"0.46 是这一项现在的分数，因为官网说法和员工评价对不上被扣了下来。「最高 0.55」是提醒：只要这种冲突没解释清，这项分数短期内很难变成优势。<br>对你有用的动作很简单：面试时直接问「去年上线那几周周末怎么安排的」，听对方敢不敢给具体次数和补偿办法。","src":"来源：演示评估报告「言行一致」评分说明"},{"q":"历史 0.54 为什么旁边又写了「按 0.55 看待」？","a":"意思是：原始算出来是 0.54，但撑这项分的员工人数材料前后矛盾（一处写约 800 人、一处写约 1500 人），质量不够硬，所以在定结论时不拿它当好证据用，只当作中间水平看待，不加分也不额外扣分。","src":"来源：演示评估报告「历史沿革」材料核对说明"}],"footSrc":"依据：演示评估报告「四档结论判定」「五维评分账本」两节（演示数据均为虚构）"};
+var JD_DUTY = JD_DATA.duty;
+var JD_REQ = JD_DATA.req;
+var SIX = DAY_DATA.six;
+
+function factList(facts){
+  return '<ol class="d-facts">' + facts.map(function(f, i){
+    return '<li><span class="n">' + (i + 1) + '</span><div><b>' + f[0] + '</b><span class="t">' + f[1] + '</span></div></li>';
+  }).join('') + '</ol>';
+}
+var PLAIN_DET = {"company":{"facts":[["扩产动作是真的有备案","近两年的两条新产线项目备案都能在公开项目公示里查到，说明公司在制造业主业上确实在投入，不是为了招人而编故事。"],["规模数字两套写法","一处公开年报关联信息写约 800 人，招聘主页写 1500 余人。大公司里这可能是「正式工 vs 含外包」的差别，但在问清楚之前，别按 1500 人的大平台去想象内部流程。"],["非上市意味着财务黑盒","不上市就没有公开的季度财报，网上查不到真实利润和负债；面试时问「去年营收大概多少、数字化预算批了多少」比看宣传稿更有用。"]],"ask":"「咱们工厂现在在册正式员工大概多少人？信息部今年批下来的预算主要投在哪几个系统上？」","gaps":[{"n":"真实利润率与现金流","q":"公开渠道查不到非上市企业利润表，面试可侧面问「今年新产线投产进度有没有延后」。"},{"n":"正式工与外包比例","q":"问 HR「信息部内部开发和外包驻场顾问各占多少人」，这直接决定你进去是自己干还是管供应商。"}]},"role":{"facts":[["核心活儿：把 MES 从图纸推到车间用起来","五条职责里有三条围绕 MES 实施、老系统对接和上线验收，说明不是招你去写代码，而是招你去盯供应商、催车间、保上线。"],["两版招聘页有一处小冲突","平台 A 写 18–25K·13 薪，平台 B 写 20–25K·13 薪，年限一处写 5 年以上、另一处写 3–5 年。大概率是不同时间发布的版本没同步，先按保守的 18K 起步谈。"],["JD 没写的部分比写了的更关键","没写汇报给谁、没写带不带人、没写一年出差或驻厂多少天——这三个空白菜决定你入职后的日常体感。"]],"ask":"「这个岗位入职后带的团队有几个人？MES 一期现在推进到哪个阶段了，今年必须完成上线的是哪几个车间？」","gaps":[{"n":"两版 JD 以哪版为准","q":"直接让 HR 发一份当前在用的正式职位说明 PDF，看标题、职级和薪资是否一致。"}]},"track":{"facts":[["技能通用性不错","MES 实施、ERP 对接、车间流程梳理这套本事，在同类型离散制造厂之间是通用的，万一在这家干得不顺，换一家有产线的厂子不至于从零开始。"],["涨薪靠项目履历","这个市场认的是「你完整交付过几个厂的上线」，而不是「你在信息部待了几年」。面试时一定要把过去做过的项目金额、上线周期和你的具体角色讲清楚。"]],"ask":"「如果未来两年内部没有新项目立项，这个岗位平时的主要工作内容会怎么安排？」","gaps":[{"n":"行业景气度的本地体感","q":"问业务负责人「今年下游客户砍单情况多不多」，判断公司明年还有没有预算继续上数字化项目。"}]},"self":{"facts":[["最大的卖点是「懂车间语言」","制造业信息化岗最怕招一个只会做 PPT 的人。你的对照重点应该放在「你怎么跟车间主任把报工流程谈下来」这种具体事上。"],["简历措辞最容易吃亏的一处","如果你简历里全写「参与、配合、协助」，对方会把你当成跟着项目经理干活的执行者，压你职级和工资；要把「你独立负责哪一块、最后结果怎样」写出来。"]],"ask":"「面试时我会用两分钟讲一个我把车间报工流程从纸质改成扫码上线的例子，您主要想听技术方案还是现场推人的过程？」","gaps":[{"n":"把「协助」改成可验证的贡献","q":"挑一个你做过的项目，写清项目周期、涉及几个车间、上线后报工及时率或差错率有什么变化（用真实数字，不编）。"}]},"risk":{"facts":[["加班宣传与员工体验冲突是第一风险","官网说双休、员工说上线期周末驻厂，这件事比工资少一两千更值得警惕——它决定你周末能不能陪家人。"],["钱少不是只少月薪那两千","18K·13 薪和 20K·13 薪一年固定部分差 2.6 万；如果浮动绩效再占两成，实际到手差距会更大。"],["多头管理推不动车间","数字化项目经理要催生产、仓库、设备三个部门配合，如果直属上级职位不够高、又不给你明确授权，最后容易变成你一个人背进度锅。"]],"ask":"「能不能安排一次和未来直属上级的面谈？我想直接了解一下他对今年上线目标的预期。」","gaps":[{"n":"竞业限制条款","q":"JD 没提竞业，入职签合同时务必看有没有竞业协议、补偿比例多少。"},{"n":"试用期考核标准","q":"问清试用期几个月、转正考核看哪几个具体交付物，避免口头说「很好过」。"}]},"next":{"facts":[["第一步成本最低","给 HR 发一条两三百字以内的消息问清基础条件，合格再花半天去面试，不浪费你的请假时间。"],["第二步看对方的回答方式","敢给具体数字（比如「去年上线 4 次，每次周末来 2 天，给了调休」）比拍胸脯说「我们从不加班」可信得多。"],["第三步只认纸面","招聘软件聊天记录里答应的薪资和奖金，最好让对方在正式 offer 邮件或合同里再写一遍。"]],"ask":"「想跟您先确认下：咱们这个岗正式职位的月薪区间和固定浮动比例是多少？确认合适的话我这边随时可以约面试时间。」","gaps":[{"n":"你自己的底线价","q":"去谈之前先算好：底薪低于多少你不去、每月能接受几个周末上班，写下两条硬线别临时动摇。"}]}};
+var PLAIN_DRILLS = {"company":[{"q":"员工人数差一倍，是不是说明公司在虚报规模？","a":"不一定。制造业常出现「社保在缴人数」和「厂区门口总人数（含劳务派遣、外包操作工）」两个统计范围，差一倍在劳动密集型企业里是可能出现的。<br>真正要确认的是：你所在的数字化部门是自有团队为主还是外包为主，以及公司给这个岗定职级时参照的是哪个规模。面试时直接问编制数就能分辨，不用先往坏处想。","src":"来源：演示评估报告「公司基本面」核对说明"}],"role":[{"q":"JD 里写「能承受较大工作压力」，是不是一定天天加班？","a":"单看这六个字判断不了。制造信息化岗的压力通常集中在「上线切换那几天」——白天产线不能停，只能晚上或周末切数据、做测试。<br>比起问「加班多不多」（HR 一般都会说还好），不如问「过去一年上了几个项目，上线周平均干到几点、周末来不来」，具体数字比形容词诚实得多。","src":"来源：演示评估报告「职位说明解读」栏目"}],"track":[{"q":"为什么外部报价区间不能当成「我一定能拿到 25K」？","a":"公开挂牌价写的是这个岗位「愿意给的区间」，不是你个人「必得的数字」。报价上限一般留给年限、完整项目案例、行业匹配度全都占齐的人。<br>谈薪时要把自己的筹码摆具体：你做过几个同类型车间上线、管过多大的项目预算，拿项目事实去够区间中上段，比单说「我希望 25K」有效。","src":"来源：演示评估报告「市场薪酬参照」说明"}],"self":[{"q":"如果候选人没有 MES 经验，只有 ERP 经验，差距大吗？","a":"有差距但不算跨行：ERP 管的是物料、订单和财务账，MES 管的是车间里每一道工序怎么干、报工怎么记。懂 ERP 的人转 MES，要补的是车间现场工艺和设备数据这块。<br>面试策略是主打「懂 ERP 数据怎么流进车间」这个接口优势，同时诚实说清 MES 现场部分打算怎么补，不要硬吹做过 MES。","src":"来源：演示评估报告「匹配度对照」说明"}],"risk":[{"q":"风险页列了这么多，是不是这家公司最好别去？","a":"不是这个意思。「谨慎去」的意思是：这个岗位有真实价值、你的条件也对得上，值得你去面试把情况摸清；只是现在有三个关键信息（加班真实次数、固定浮动比例、汇报对象）还没拿到答案，不能闭着眼睛签。<br>如果面试时这三件事对方答得干脆、数字合理，风险就可以降下来；如果一直绕弯子，你再决定不签也不迟。","src":"来源：演示评估报告「结论使用说明」"}],"next":[{"q":"如果 HR 说「薪资要看面试定，先过来面聊」，怎么回？","a":"可以直接给一个软区间把话题往回收：「理解要看能力定，我目前月薪基数在 X 左右，这次希望固定部分在 20K 以上浮动一部分看绩效，想确认这个预期在咱们岗位带宽内吗？」<br>对方如果肯接话，说明预算对得上；如果连续两轮都不肯透露任何范围，你再去面试时就要把心态放平，当成互相了解，别为它推掉其他机会。","src":"来源：演示评估报告「下一步行动建议」"}]};
+var PLAIN_LINES = {"company":"工厂主业在正常扩产、活儿有来源；但<mark>员工人数和加班说法前后对不齐</mark>，看公司时要多留个心眼。","role":"这份 JD 不是空话套话，<mark>写清了要做 MES 落地和跨部门拉通</mark>；重点核对两版薪酬和隐藏的项目强度。","track":"工厂上 MES 和接 ERP 是这几年的常见投入，<mark>这类项目经理在外面跳槽有市场</mark>，不完全绑死在一家公司。","self":"拿虚构示例履历逐条对：<mark>五项硬要求里四项直接匹配</mark>，唯一要补的是现场讲清「你怎么管供应商」。","risk":"这活儿本身能干，真正的风险在<mark>「进去以后强度比想的大、拍板的人不明确」</mark>。","next":"下一步不用想太复杂：先把<mark>薪酬构成、加班次数、直属上级</mark>三件事问清楚，再决定投多少精力。"};
+var PLAIN_TAG = {"company":"公司公开信息","role":"岗位信息","track":"行业判断","self":"对你的影响","risk":"风险判断","next":"行动建议"};
+
+function plainGapList(list){
+  if (!list || !list.length) return '';
+  return '<div class="d-gaps">' + list.map(function(g, i){
+    var no = (i + 1 < 10 ? '0' : '') + (i + 1);
+    return '<div class="d-gap"><span class="g">' + no + '</span><div><b>' + g.n + '</b><span class="q">' + g.q + '</span></div></div>';
+  }).join('') + '</div>';
+}
+function angleCore(a){
+  var d = PLAIN_DET[a.id];
+  var askLab = (a.id === 'self') ? '现在就做' : (a.id === 'next' ? '面试第一句' : '面试问这一句');
+  var showViz = a.viz && a.id !== 'role';
+  var drills = (PLAIN_DRILLS[a.id] || []).map(function(x, i){ return qaHTML(x, i); }).join('');
+  return (showViz ? '<div class="d-viz">' + a.viz + '</div>' : (a.id === 'risk' ? '<div class="d-viz">' + RISK_CARDS + '</div>' : ''))
+    + '<div class="d-sec"><div class="d-h"><b>三条依据</b><span>一句话一条</span></div>' + factList(d.facts) + '</div>'
+    + '<div class="d-ask"><span class="lab">' + askLab + '</span><p>' + d.ask + '</p></div>'
+    + (d.gaps && d.gaps.length ? '<div class="d-sec"><div class="d-h"><b>还不知道的</b><span>问清楚这些，判断才更准 · 按要紧程度排</span></div>' + plainGapList(d.gaps) + '</div>' : '')
+    + (drills ? '<div class="d-sec d-qa"><div class="d-h"><b>再多解释一层</b><span>想弄明白就点开，默认收起</span></div>' + drills + '</div>' : '');
+}
+function jdRows(rows, tag){
+  return rows.map(function(r, i){
+    var no = (i < 9 ? '0' : '') + (i + 1);
+    return '<div class="jdrow">'
+      + '<div class="jdrow-o"><span class="jdnum">' + tag + ' 原句 ' + no + '</span>' + r[0] + '</div>'
+      + '<div class="jdrow-p">' + r[1] + '</div>'
+      + '<div class="jdrow-s"><b>潜台词</b>' + r[2] + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+function nlItems(s){
+    if (typeof s !== 'string' || !/[①②③④]/.test(s)) return s;
+    if (/<(div|ol|ul|p)\b/i.test(s)) return s;
+    var raw = s.split(/(?=[①②③④])/);
+    var parts = [];
+    for (var i = 0; i < raw.length; i++) {
+      var t = raw[i].replace(/^\s+|\s+$/g, '');
+      if (t) parts.push(t);
+    }
+    if (parts.length < 2) return s;
+    for (var j = 0; j < parts.length - 1; j++) parts[j] = parts[j].replace(/；$/, '');
+    return parts.map(function(p){ return '<span class="nl-it">' + p + '</span>'; }).join('');
+  }
+function JD_HTML(){
+return '<p class="d-note"><b>一句话说清：</b>' + JD_DATA.note + '</p>'
+      + '<div class="d-viz">' + ROLE_VIZ + '</div>'
+      + '<div class="d-subnav slim" data-sub="jd">'
+      + '<button type="button" class="active" data-dtab="jd" data-val="duty">' + JD_DATA.dutyTab + '</button>'
+      + '<button type="button" data-dtab="jd" data-val="req">' + JD_DATA.reqTab + '</button></div>'
+      + '<div data-dgroup="jd" data-dval="duty">' + jdRows(JD_DUTY, '职责')
+      + '<div class="d-ask"><span class="lab">读完记住</span><p>' + nlItems(JD_DATA.dutyFoot) + '</p></div></div>'
+      + '<div data-dgroup="jd" data-dval="req" hidden>' + jdRows(JD_REQ, '要求')
+      + '<div class="d-ask"><span class="lab">读完记住</span><p>' + nlItems(JD_DATA.reqFoot) + '</p></div></div>'
+      + '<p class="d-src">' + JD_DATA.src + '</p>';
+}
+function DAY_HTML(){
+var d = DAY_DATA;
+    var tiles = d.six.map(function(s, i){
+      var no = (i + 1 < 10 ? '0' : '') + (i + 1);
+      return '<div class="d-tile"><i>' + no + '</i><b>' + s[0] + '</b><p>' + nlItems(s[1]) + '</p></div>';
+    }).join('');
+    var slots = d.slots.map(function(s){ return '<div class="d-slot"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('');
+    var chain = d.chain.map(function(c, i){ return '<li><span class="n">' + (i + 1) + '</span><p>' + nlItems(c) + '</p></li>'; }).join('');
+    return '<p class="d-note"><b>' + d.lead + '</b>' + nlItems(d.note) + '</p>'
+      + '<div class="d-slots">' + slots + '</div>'
+      + '<div class="d-sec"><div class="d-h"><b>为什么会招这个岗</b><span>' + d.whySub + '</span></div><ol class="d-chain">' + chain + '</ol></div>'
+      + '<div class="d-sec"><div class="d-h"><b>' + d.sixTitle + '</b><span>' + d.sixSub + '</span></div><div class="d-six">' + tiles + '</div></div>'
+      + '<div class="d-sec"><div class="d-h"><b>' + d.paceTitle + '</b><span>' + d.paceSub + '</span></div>'
+      + '<p class="d-note">' + nlItems(d.paceText) + '</p>'
+      + '<div class="d-ask"><span class="lab">面试反问</span><p>' + nlItems(d.ask) + '</p></div></div>'
+      + '<p class="d-src">' + d.src + '</p>';
+}
+
+function buildRadarSVG(){
+    var cx = 260, cy = 232, rad = 164;
+    function pt(i, v){
+      var a = (-90 + 72 * i) * Math.PI / 180;
+      return [cx + Math.cos(a) * rad * v, cy + Math.sin(a) * rad * v];
+    }
+    function poly(v){
+      return [0,1,2,3,4].map(function(i){ var p = pt(i, v); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    }
+    var dataPoly = DIM_DEFS.map(function(d, i){
+      var p = pt(i, parseFloat(d.v));
+      return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+    }).join(' ');
+    var spokes = '', dots = '', labels = '';
+    DIM_DEFS.forEach(function(d, i){
+      var p1 = pt(i, 1), pd = pt(i, parseFloat(d.v));
+      spokes += '<line class="rd-spoke" x1="' + cx + '" y1="' + cy + '" x2="' + p1[0].toFixed(1) + '" y2="' + p1[1].toFixed(1) + '"/>';
+      dots += '<circle class="rd-dot" cx="' + pd[0].toFixed(1) + '" cy="' + pd[1].toFixed(1) + '" r="4.6"/>';
+      var a = (-90 + 72 * i) * Math.PI / 180;
+      var lx = cx + Math.cos(a) * (rad + 34), ly = cy + Math.sin(a) * (rad + 34);
+      var anchor = (i === 0) ? 'middle' : (Math.cos(a) > 0.1 ? 'start' : (Math.cos(a) < -0.1 ? 'end' : 'middle'));
+      var tx = anchor === 'start' ? lx + 8 : (anchor === 'end' ? lx - 8 : lx);
+      var ny = (i === 0) ? ly - 4 : ly - 2;
+      labels += '<text class="rd-name" x="' + tx.toFixed(1) + '" y="' + ny.toFixed(1) + '" text-anchor="' + anchor + '">' + d.k + '</text>'
+        + '<text class="rd-score" x="' + tx.toFixed(1) + '" y="' + (ny + 24).toFixed(1) + '" text-anchor="' + anchor + '">' + d.v + '</text>';
+    });
+    var ticks = [0.25, 0.5, 0.75, 1].map(function(f){
+      var y = cy - rad * f + 3.6;
+      var tx = cx - (f === 0.5 ? 36 : 15);
+      return '<text class="rd-tick' + (f === 0.5 ? ' half' : '') + '" x="' + tx + '" y="' + y.toFixed(1) + '" text-anchor="end">'
+        + (f === 1 ? '1.0' : String(f)) + '</text>';
+    }).join('');
+    return '<svg viewBox="0 0 520 424" role="img" aria-label="五维评分雷达图：每轴 0 到 1 分，红线 0.5 分">'
+      + '<polygon class="rd-ring" points="' + poly(1) + '"/>'
+      + '<polygon class="rd-ring thin" points="' + poly(0.75) + '"/>'
+      + '<polygon class="rd-ring thin" points="' + poly(0.25) + '"/>'
+      + '<polygon class="rd-band" points="' + poly(0.6) + '"/>'
+      + '<polygon class="rd-band-hole" points="' + poly(0.4) + '"/>'
+      + spokes
+      + '<polygon class="rd-base" points="' + poly(0.5) + '"/>'
+      + '<text class="rd-tick" x="' + (cx + 8) + '" y="' + (cy + 15) + '">0</text>'
+      + ticks
+      + '<polygon class="rd-area" points="' + dataPoly + '"/>'
+      + dots + labels + '</svg>';
+  }
+function roleTabs(a){
+  return '<div class="d-subnav" data-sub="role">'
+    + '<button type="button" class="active" data-dtab="role" data-val="overview">结论</button>'
+    + '<button type="button" data-dtab="role" data-val="jd">JD 一句句翻译</button>'
+    + '<button type="button" data-dtab="role" data-val="day">岗位的一天</button>'
+    + '</div>'
+    + '<div data-dgroup="role" data-dval="overview">' + angleCore(a) + '</div>'
+    + '<div data-dgroup="role" data-dval="jd" hidden>' + JD_HTML() + '</div>'
+    + '<div data-dgroup="role" data-dval="day" hidden>' + DAY_HTML() + '</div>';
+}
+
+function renderScore(){
+var s = SCORE_DATA;
+    var items = s.ledger.map(function(d){
+      return '<details class="sb-item"><summary><div class="sb-top"><b>' + d.k + '</b><span class="q">' + d.q + '</span></div>'
+        + '<div class="sb-score">' + (d.cap ? '<span class="sb-cap">' + d.cap + '</span>' : '') + '<i>' + d.v + '</i></div>'
+        + '<div class="sb-one"><span>' + nlItems(d.one) + '</span><span class="more">打分依据 ＋</span></div></summary>'
+        + '<div class="sb-full">' + nlItems(d.full) + '</div></details>';
+    }).join('');
+    var gaps = s.gaps.map(function(g, i){
+      return '<div class="sb-gap-c"><div class="sb-gt"><span class="sb-gi">' + (i + 1) + '</span>' + nlItems(g[0]) + '</div><p>' + nlItems(g[1]) + '</p></div>';
+    }).join('');
+    var qas = s.qas.map(function(q){
+      return '<details class="sb-qa"><summary><span class="sb-qm">?</span>' + q.q + '<span class="sb-chev">＋</span></summary>'
+        + '<div class="sb-qa-body">' + nlItems(q.a) + '<div class="sb-srcnote">' + q.src + '</div></div></details>';
+    }).join('');
+
+    return '<div class="sb">'
+      + '<div class="sb-eyebrow"><span class="sb-dot"></span><span class="sb-pill">综合评估</span><b>综合评分板</b><em>这家公司值不值得去，分数怎么来的</em></div>'
+      + '<div class="sb-hero"><div class="sb-hs"><div class="v">' + s.heroVerdict + '</div><div class="sub">' + s.heroSub + '</div></div>'
+      + '<div class="sb-hm"><h2>' + s.headline + '</h2><div class="sb-why">' + s.why + '</div><div class="sb-calc">' + s.calc + '</div></div>'
+      + '<div class="sb-hc"><div class="t">这个结论的分量</div><div class="v2">' + s.confTitle + '</div><div class="gate">' + s.confNote + '</div></div></div>'
+      + '<div class="sb-sec"><div class="sb-sec-h"><b>每一分是怎么来的</b><span class="sb-hint">图里浅色环带是中间分段（0.40–0.60）；点开任意一行，看这项怎么打分、查了哪些材料</span></div>'
+      + '<div class="sb-ledger"><div class="sb-radar">' + buildRadarSVG()
+      + '<div class="sb-legend"><span><i class="sb-lg-band"></i>中间分段 0.40–0.60</span><span><i class="sb-lg-red"></i>0.5 分参考线</span><span><i class="sb-lg-dot"></i>该项得分</span></div></div>'
+      + '<div class="sb-list">' + items + '</div></div></div>'
+      + '<div class="sb-sec"><div class="sb-sec-h"><b>' + s.sec3Title + '</b><span class="sb-hint">' + s.sec3Hint + '</span></div>'
+      + '<div class="sb-gaps">' + gaps + '</div>'
+      + '<div class="sb-caveat">' + nlItems(s.caveat) + '</div>'
+      + '<div class="sb-act"><div class="sb-lead">' + nlItems(s.actLead) + '</div><div class="sb-q"><span class="sb-tag">' + s.hrTag + '</span><b>' + nlItems(s.hrQ) + '</b></div></div>'
+      + qas
+      + '<div class="sb-foot"><span>想知道某个没查到的事具体怎么问，回到前面六个部分去看。</span><span>' + s.footSrc + '</span></div>'
+      + '</div>';
+}
+/* ============================================================
+   2. DOM 引用与渲染
+   ============================================================ */
+var canvas = document.getElementById('stage');
+var ctx = canvas.getContext('2d');
+var panel = document.getElementById('panel');
+var panelBody = document.getElementById('panelBody');
+var core = document.getElementById('core');
+var hint = document.getElementById('hint');
+var dock = document.getElementById('dock');
+var pgTxt = document.getElementById('pgTxt');
+var prevBtn = document.getElementById('prevBtn');
+var nextBtn = document.getElementById('nextBtn');
+var backBtn = document.getElementById('backBtn');
+var scoreEntry = document.getElementById('scoreEntry');
+
+function argHTML(t, i){
+  return '<li class="arg"><span class="arg-n">'+(i+1)+'</span><div class="arg-b">'
+    + '<div class="arg-lead">'+t.lead+'</div><div class="arg-t">'+t.t+'</div></div></li>';
+}
+function qaHTML(d, i){
+  return '<div class="qa">'
+    + '<button class="qa-q" type="button"><span class="qm">?</span><span class="qtext">'+d.q+'</span>'
+    + '<span class="chev">＋</span></button>'
+    + '<div class="qa-body"><div class="qa-inner"><div class="qa-a">'+d.a+'</div>'
+    + (d.src ? '<div class="qa-src">'+d.src+'</div>' : '')
+    + '</div></div></div>';
+}
+function renderAngle(a){
+  var tag = PLAIN_TAG[a.id] || a.layer;
+  var head = '<div class="p-eyebrow"><span class="dot"></span><span class="layer ' + a.layerCls + '">' + tag + '</span>' + a.name + ' · ' + a.no + ' / 06<em>' + a.sub + '</em></div>'
+    + '<h2 class="p-line">' + (PLAIN_LINES[a.id] || a.line) + '</h2>';
+  if (a.id === 'role') return head + roleTabs(a);
+  return head + angleCore(a);
+}
+
+/* ============================================================
+   3. 视角切换
+   ============================================================ */
+function stepAngle(dir){
+  if (!currentId) return;
+  var idx = 0;
+  for (var i = 0; i < ANGLES.length; i++) if (ANGLES[i].id === currentId) idx = i;
+  var n = (idx + dir + ANGLES.length) % ANGLES.length;
+  openAngle(ANGLES[n].id);
+}
+
+var currentId = null;
+var DIMS_ = DIMS;
+
+/* ---------- 球的展示：右下角悬浮球（六个视角标签环绕） ---------- */
+function updateHint(){
+  if (state.selected){
+    hint.classList.add('hide');
+  } else {
+    hint.textContent = '拖动旋转 · 点击任一视角看判断';
+    hint.classList.remove('hide');
+  }
+}
+
+function formatPanelLists(){
+  var sel = '.sb-full,.sb-one > span,.sb-gap-c p,.sb-qa-body,.sb-caveat,.sb-lead,.sb-q b,.d-ask p,.d-facts .t,.d-gap .q,.qa-a,.d-risk p,.d-note,.d-tile p,.d-chain p';
+  var nodes = panelBody.querySelectorAll(sel);
+  for (var i = 0; i < nodes.length; i++) {
+    var el = nodes[i];
+    if (el.querySelector('.nl-it')) continue;
+    var h = el.innerHTML;
+    if (!/[①②③④]/.test(h) || /<(?:div|ol|ul|p)\b/i.test(h)) continue;
+    var raw = h.split(/(?=[①②③④])/);
+    var parts = [];
+    for (var j = 0; j < raw.length; j++) {
+      var t = raw[j].replace(/^\s+|\s+$/g, '');
+      if (t) parts.push(t);
+    }
+    if (parts.length < 2) continue;
+    for (var k = 0; k < parts.length - 1; k++) parts[k] = parts[k].replace(/；$/, '');
+    var out = '';
+    for (var m = 0; m < parts.length; m++) {
+      var isItem = /^[①②③④]/.test(parts[m]);
+      out += '<span class="nl-it' + (isItem ? '' : ' nl-lead') + '">' + parts[m] + '</span>';
+    }
+    el.innerHTML = out;
+  }
+}
+
+function openAngle(id){
+  var a = null;
+  for (var i = 0; i < ANGLES.length; i++) if (ANGLES[i].id === id) a = ANGLES[i];
+  if (!a) return;
+  currentId = id;
+  state.selected = id;
+  state.userFree = false;
+  document.body.classList.remove('score-open');
+  document.body.setAttribute('data-lens', id);
+  panel.setAttribute('data-lens', id);
+  var n = nodeById(id);
+  state.tRotY = -n.lon * Math.PI / 180;
+  state.tRotX = n.lat * Math.PI / 180;
+  panelBody.innerHTML = renderAngle(a);
+  formatPanelLists();
+  panelBody.scrollTop = 0;
+  panel.classList.remove('score');
+  panel.classList.add('open');
+  panel.setAttribute('aria-hidden', 'false');
+  core.style.animation = 'none'; /* 压掉 coreIn，避免动画层盖住 .mini 的 opacity:0，也避免返回时重播入场 */
+  core.classList.add('mini');
+  document.body.classList.add('panel-open');
+  var btns = dock.querySelectorAll('.dock-btn');
+  for (var j = 0; j < btns.length; j++) btns[j].classList.toggle('active', btns[j].getAttribute('data-id') === id);
+  if (pgTxt) pgTxt.textContent = (PLAIN_TAG[a.id] || a.layer) + ' · ' + a.no + ' / 06';
+  updateHint();
+  layout();
+  try { history.replaceState(null, '', location.pathname + location.search + '#' + id); } catch (err) {}
+}
+
+function closePanel(){
+  currentId = null;
+  state.selected = null;
+  state.userFree = false;
+  document.body.removeAttribute('data-lens');
+  panel.removeAttribute('data-lens');
+  panel.classList.remove('open', 'score');
+  panel.setAttribute('aria-hidden', 'true');
+  core.classList.remove('mini');
+  document.body.classList.remove('panel-open', 'score-open');
+  var btns = dock.querySelectorAll('.dock-btn');
+  for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+  updateHint();
+  layout();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+}
+
+/* 综合评分板：唯一谈分数的面板（不随六视角换色，用中性墨与古铜） */
+function openScore(){
+  currentId = null;
+  state.selected = null;
+  state.userFree = false;
+  document.body.removeAttribute('data-lens');
+  panel.removeAttribute('data-lens');
+  panelBody.innerHTML = renderScore();
+  formatPanelLists();
+  panelBody.scrollTop = 0;
+  panel.classList.add('score');
+  panel.classList.add('open');
+  panel.setAttribute('aria-hidden', 'false');
+  core.style.animation = 'none'; /* 压掉 coreIn，避免动画层盖住 .mini 的 opacity:0，也避免返回时重播入场 */
+  core.classList.add('mini');
+  document.body.classList.add('panel-open', 'score-open');
+  var btns = dock.querySelectorAll('.dock-btn');
+  for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+  if (pgTxt) pgTxt.textContent = '综合评估 · 综合评分板';
+  updateHint();
+  layout();
+  try { history.replaceState(null, '', location.pathname + location.search + '#score'); } catch (err) {}
+}
+
+/* 详情页子标签切换（看岗位：结论 / JD 一句句翻译 / 岗位的一天；JD：职责 / 要求） */
+function setSubTab(tab){
+  var grp = tab.getAttribute('data-dtab'), val = tab.getAttribute('data-val');
+  var bs = panelBody.querySelectorAll('[data-dtab="' + grp + '"]');
+  for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i] === tab);
+  var ps = panelBody.querySelectorAll('[data-dgroup="' + grp + '"]');
+  for (var j = 0; j < ps.length; j++) ps[j].hidden = (ps[j].getAttribute('data-dval') !== val);
+  panelBody.scrollTop = 0;
+}
+
+/* 面板内事件委托：子标签 / 问题展开 / 接着看跳转 */
+panelBody.addEventListener('click', function(e){
+  var tab = e.target.closest ? e.target.closest('[data-dtab]') : null;
+  if (tab){ setSubTab(tab); return; }
+  var q = e.target.closest ? e.target.closest('.qa-q') : null;
+  if (q){
+    q.parentElement.classList.toggle('open');
+    return;
+  }
+  var x = e.target.closest ? e.target.closest('[data-go]') : null;
+  if (x){
+    openAngle(x.getAttribute('data-go'));
+    return;
+  }
+});
+backBtn.addEventListener('click', closePanel);
+if (scoreEntry) scoreEntry.addEventListener('click', openScore);
+
+(function topSellingPointNav(){
+  var jdBtn = document.getElementById('jdEntry');
+  var dayBtn = document.getElementById('dayEntry');
+  function openRoleTab(val){
+    openAngle('role');
+    var t = panelBody.querySelector('[data-dtab="role"][data-val="' + val + '"]');
+    if (t) setSubTab(t);
+    formatPanelLists();
+  }
+  if (jdBtn) jdBtn.addEventListener('click', function(){ openRoleTab('jd'); });
+  if (dayBtn) dayBtn.addEventListener('click', function(){ openRoleTab('day'); });
+  function mark(el, on){ if (el && el.classList.contains('active') !== on) el.classList.toggle('active', on); }
+  function sync(){
+    var open = panel.classList.contains('open');
+    var isScore = open && panel.classList.contains('score');
+    var lens = document.body.getAttribute('data-lens');
+    var roleVal = '';
+    if (open && lens === 'role') {
+      var at = panelBody.querySelector('[data-dtab="role"].active');
+      roleVal = at ? at.getAttribute('data-val') : 'overview';
+    }
+    mark(scoreEntry, isScore);
+    mark(jdBtn, open && roleVal === 'jd');
+    mark(dayBtn, open && roleVal === 'day');
+  }
+  var mo = new MutationObserver(sync);
+  mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-lens'] });
+  mo.observe(panel, { attributes: true, attributeFilter: ['class'] });
+  mo.observe(panelBody, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  sync();
+  document.body.setAttribute('data-top-mod-ready', '1');
+})();
+if (core) core.addEventListener('click', openScore);
+if (prevBtn) prevBtn.addEventListener('click', function(){ stepAngle(-1); });
+if (nextBtn) nextBtn.addEventListener('click', function(){ stepAngle(1); });
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && panel.classList.contains('open')) closePanel();
+});
+
+/* ============================================================
+   5. 立体视角球：节点 / 投影 / 绘制 / 交互
+   ============================================================ */
+var NODES = [
+  { id:'company', label:'看公司', lon:0,   lat:-18 },
+  { id:'role',    label:'看岗位', lon:62,  lat:2   },
+  { id:'track',   label:'看赛道', lon:124, lat:16  },
+  { id:'self',    label:'看自己', lon:186, lat:-14 },
+  { id:'risk',    label:'看风险', lon:248, lat:18  },
+  { id:'next',    label:'看下一步', lon:310, lat:-20 }
+];
+function nodeById(id){
+  for (var i = 0; i < NODES.length; i++) if (NODES[i].id === id) return NODES[i];
+  return null;
+}
+var state = {
+  rotX: -0.14, rotY: 0.55,
+  tRotY: 0, tRotX: 0,
+  selected: null, hover: null,
+  dragging: false, moved: 0, lastX: 0, lastY: 0,
+  userFree: false,
+  hits: [], labelHits: [],
+  W: window.innerWidth, H: window.innerHeight
+};
+
+function nodePos(n){
+  var la = n.lat * Math.PI / 180, lo = n.lon * Math.PI / 180;
+  var cl = Math.cos(la);
+  return { x: cl * Math.sin(lo), y: Math.sin(la), z: cl * Math.cos(lo) };
+}
+function shortest(cur, target){
+  var d = (target - cur) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+function project(p, cx, cy, R, flat){
+  flat = (flat == null) ? 1 : flat;
+  var rY = state.rotY, rX = state.rotX;
+  var cyy = Math.cos(rY), syy = Math.sin(rY);
+  var x = p.x * cyy + p.z * syy;
+  var z = -p.x * syy + p.z * cyy;
+  var cxx = Math.cos(rX), sxx = Math.sin(rX);
+  var y2 = p.y * cxx - z * sxx;
+  var z2 = p.y * sxx + z * cxx;
+  var f = 2.7;
+  var s = f / (f - z2);
+  return { x: cx + x * R * s, y: cy + y2 * R * s * flat, z: z2, s: s };
+}
+function rrPath(c, x, y, w, h, r){
+  r = Math.min(r, h / 2, w / 2);
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function layout(){
+  var W = window.innerWidth, H = window.innerHeight;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  state.W = W; state.H = H;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', layout);
+
+function hitTest(x, y){
+  var lh = state.labelHits || [];
+  for (var j = 0; j < lh.length; j++){
+    var L = lh[j];
+    if (x >= L.x0 && x <= L.x1 && y >= L.y0 && y <= L.y1) return { id: L.id };
+  }
+  var hits = state.hits || [];
+  var best = null, bd = Infinity;
+  for (var i = 0; i < hits.length; i++){
+    var h = hits[i];
+    if (h.z < -0.35) continue;
+    var d = Math.hypot(h.x - x, h.y - y);
+    if (d < h.r && d < bd){ bd = d; best = h; }
+  }
+  return best;
+}
+
+function canTouchOrb(e){
+  if (e.target === canvas) return true;
+  if (state.selected && hitTest(e.clientX, e.clientY)) return true;
+  return false;
+}
+window.addEventListener('pointerdown', function(e){
+  if (!canTouchOrb(e)) return;
+  state.dragging = true;
+  state.moved = 0;
+  state.lastX = e.clientX;
+  state.lastY = e.clientY;
+  canvas.classList.add('dragging');
+});
+window.addEventListener('pointermove', function(e){
+  if (state.dragging){
+    var dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+    state.lastX = e.clientX; state.lastY = e.clientY;
+    state.moved += Math.abs(dx) + Math.abs(dy);
+    if (state.moved > 4){
+      state.rotY += dx * 0.006;
+      state.rotX = Math.max(-1.15, Math.min(1.15, state.rotX - dy * 0.005));
+      state.userFree = true;
+      if (state.selected){ state.tRotY = state.rotY; state.tRotX = state.rotX; }
+    }
+  } else {
+    var touch = canTouchOrb(e);
+    var hit = touch ? hitTest(e.clientX, e.clientY) : null;
+    var id = hit ? hit.id : null;
+    if (id !== state.hover){
+      state.hover = id;
+      if (state.selected){
+        document.body.style.cursor = id ? 'pointer' : '';
+      } else {
+        document.body.style.cursor = '';
+        canvas.style.cursor = id ? 'pointer' : 'grab';
+      }
+    }
+  }
+});
+window.addEventListener('pointerup', function(e){
+  canvas.classList.remove('dragging');
+  var wasDrag = state.dragging && state.moved > 6;
+  var wasDown = state.dragging;
+  state.dragging = false;
+  if (!wasDown) return;
+  if (!wasDrag){
+    var hit = canTouchOrb(e) ? hitTest(e.clientX, e.clientY) : null;
+    if (hit) openAngle(hit.id);
+  }
+});
+window.addEventListener('pointercancel', function(){
+  state.dragging = false;
+  canvas.classList.remove('dragging');
+  document.body.style.cursor = '';
+});
+
+function orbConfig(W, H){
+  var open = !!state.selected;
+  var baseR = Math.max(86, Math.min(134, Math.min(W, H) * 0.138));
+  if (!open) return { cx: W / 2, cy: H * 0.46, R: baseR, flat: 1, labels: true, opacity: 1, ui: 'home' };
+  /* 右下角的球 + 六个视角名：宽屏时落在内容卡片右侧留白里，窄屏时贴在卡片角上 */
+  var Rc = 56, reach = 144;
+  var ax, ay = Math.min(H - reach - 8, Math.max(reach + 8, H - 16 - 26));
+  if (W >= 1240){
+    var sw = Math.min(1240, W - 320);
+    var ml = Math.max(16, (W - 1530) / 2);
+    ax = Math.min(W - reach - 8, ml + sw + reach + 2);
+  } else {
+    ax = Math.min(W - reach - 8, Math.max(reach + 8, W - 16 - 26));
+  }
+  return { cx: ax, cy: ay, R: Rc, flat: 1, labels: true, opacity: 1, ui: 'corner' };
+}
+
+/* 环形标签排布：六个视角名环绕球体，按角度避让重叠；返回布局结果（不绘制） */
+function layoutRingLabels(proj, cx, cy, ring, fs, W, H, ph){
+  var fnt = '600 ' + fs + 'px "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+  ctx.font = fnt;
+  var items = [];
+  for (var i = 0; i < proj.length; i++){
+    var it = proj[i];
+    var dx0 = it.p.x - cx, dy0 = it.p.y - cy;
+    var ang0 = Math.hypot(dx0, dy0) < 6 ? -Math.PI / 2 : Math.atan2(dy0, dx0);
+    items.push({ id: it.n.id, label: it.n.label, p: it.p, z: it.p.z, ang: ang0,
+      w: Math.round(ctx.measureText(it.n.label).width) + 24 });
+  }
+  items.sort(function(a, b){ return a.ang - b.ang; });
+  var n = items.length;
+  /* 双向推开：让相邻标签留出固定间隔 */
+  for (var pass = 0; pass < 120; pass++){
+    var chg = false;
+    for (var k = 0; k < n; k++){
+      var A = items[k], B = items[(k + 1) % n];
+      var gap = (k === n - 1) ? (B.ang + Math.PI * 2 - A.ang) : (B.ang - A.ang);
+      var need = (A.w / 2 + B.w / 2 + 10) / ring;
+      if (gap < need){
+        var dd = (need - gap) / 2;
+        A.ang -= dd; B.ang += dd; chg = true;
+      }
+    }
+    if (!chg) break;
+  }
+  for (var j = 0; j < n; j++){
+    var I = items[j];
+    I.hw = I.w / 2;
+    I.lx = cx + Math.cos(I.ang) * ring;
+    I.ly = cy + Math.sin(I.ang) * ring;
+    I.lx = Math.max(I.hw + 8, Math.min(W - I.hw - 8, I.lx));
+    I.ly = Math.max(ph / 2 + 8, Math.min(H - ph / 2 - 8, I.ly));
+    I.sel = state.selected === I.id;
+    I.hov = state.hover === I.id;
+  }
+  return items;
+}
+
+function paintRingLabels(items, fs, ph){
+  var k;
+  /* 引线：节点 → 标签胶囊边缘 */
+  for (k = 0; k < items.length; k++){
+    var I = items[k];
+    var ex = Math.max(I.lx - I.hw, Math.min(I.lx + I.hw, I.p.x));
+    var ey = Math.max(I.ly - ph / 2, Math.min(I.ly + ph / 2, I.p.y));
+    ctx.beginPath();
+    ctx.moveTo(I.p.x, I.p.y);
+    ctx.lineTo(ex, ey);
+    var LL = lensOf(I.id);
+    ctx.strokeStyle = (I.sel || I.hov) ? 'rgba(' + LL.rgb + ',.62)' : 'rgba(' + LL.rgb + ',.28)';
+    ctx.lineWidth = (I.sel || I.hov) ? 1.5 : 1;
+    ctx.stroke();
+  }
+  var order = items.slice().sort(function(a, b){
+    var pa = (a.sel ? 2 : a.hov ? 1 : 0), pb = (b.sel ? 2 : b.hov ? 1 : 0);
+    if (pa !== pb) return pa - pb;
+    return a.z - b.z;
+  });
+  for (k = 0; k < order.length; k++){
+    var L = order[k];
+    var depthL = (L.z + 1) / 2;
+    var alphaL = (L.sel || L.hov) ? 1 : 0.84 + 0.16 * depthL;
+    ctx.save();
+    ctx.globalAlpha = alphaL;
+    ctx.shadowColor = 'rgba(29,42,48,.16)';
+    ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = L.sel ? lensOf(L.id).ink : '#ffffff';
+    rrPath(ctx, L.lx - L.hw, L.ly - ph / 2, L.hw * 2, ph, ph / 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = alphaL;
+    rrPath(ctx, L.lx - L.hw, L.ly - ph / 2, L.hw * 2, ph, ph / 2);
+    var LK = lensOf(L.id);
+    ctx.strokeStyle = L.sel ? LK.ink : (L.hov ? LK.ink : 'rgba(' + LK.rgb + ',.36)');
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.font = (L.sel || L.hov ? '700 ' : '600 ') + fs + 'px "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = L.sel ? '#FFFFFF' : (L.hov ? lensOf(L.id).ink : '#1D2A30');
+    ctx.fillText(L.label, L.lx, L.ly + 0.5);
+    ctx.restore();
+    state.labelHits.push({ id: L.id, x0: L.lx - L.hw - 3, x1: L.lx + L.hw + 3,
+      y0: L.ly - ph / 2 - 3, y1: L.ly + ph / 2 + 3 });
+  }
+}
+
+function draw(t){
+  var W = state.W, H = state.H;
+  ctx.clearRect(0, 0, W, H);
+
+  /* 旋转推进 */
+  if (state.selected && !state.dragging && !state.userFree){
+    state.rotY += shortest(state.rotY, state.tRotY) * 0.085;
+    state.rotX += (state.tRotX - state.rotX) * 0.085;
+  } else if (!state.selected && !state.dragging){
+    state.rotY += 0.0020;
+    state.rotX += (-0.14 - state.rotX) * 0.03;
+  }
+
+  var cfg = orbConfig(W, H);
+  state.hits = [];
+  state.labelHits = [];
+  if (!cfg) return;
+  var cx = cfg.cx, cy = cfg.cy, R = cfg.R, flat = cfg.flat, ui = cfg.ui;
+  var k, i;
+
+  /* 白色底托（右下角小球） */
+  if (ui === 'corner'){
+    ctx.save();
+    ctx.shadowColor = 'rgba(29,42,48,.18)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = 'rgba(255,255,255,.96)';
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.44, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.44, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(29,42,48,.10)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  ctx.save();
+
+  /* 两条装饰性轨道（跟随当前视角色） */
+  var oc = state.selected ? lensOf(state.selected).rgb : LENS_NEUTRAL.rgb;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.35);
+  ctx.scale(1, 0.3 * flat);
+  ctx.beginPath();
+  ctx.arc(0, 0, R * 1.42, 0, Math.PI * 2);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(' + oc + ',.14)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(0.55);
+  ctx.scale(1, 0.36 * flat);
+  ctx.beginPath();
+  ctx.arc(0, 0, R * 1.16, 0, Math.PI * 2);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(' + oc + ',.09)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  /* 球面网格：经线 */
+  for (k = 0; k < 8; k++){
+    var lon = k * Math.PI / 4;
+    ctx.beginPath();
+    for (i = 0; i <= 64; i++){
+      var lat = -Math.PI / 2 + i / 64 * Math.PI;
+      var q = project({ x: Math.cos(lat) * Math.sin(lon), y: Math.sin(lat), z: Math.cos(lat) * Math.cos(lon) }, cx, cy, R, flat);
+      if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
+    }
+    ctx.strokeStyle = 'rgba(' + oc + ',.13)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  /* 纬线 */
+  var lats = [-60, -30, 0, 30, 60];
+  for (k = 0; k < lats.length; k++){
+    var la = lats[k] * Math.PI / 180;
+    ctx.beginPath();
+    for (i = 0; i <= 72; i++){
+      var lo = i / 72 * Math.PI * 2;
+      var q2 = project({ x: Math.cos(la) * Math.sin(lo), y: Math.sin(la), z: Math.cos(la) * Math.cos(lo) }, cx, cy, R, flat);
+      if (i) ctx.lineTo(q2.x, q2.y); else ctx.moveTo(q2.x, q2.y);
+    }
+    ctx.strokeStyle = (lats[k] === 0)
+      ? 'rgba(' + oc + ',.24)'
+      : 'rgba(' + oc + ',.10)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  /* 节点投影 */
+  var proj = [];
+  for (i = 0; i < NODES.length; i++){
+    var n = NODES[i];
+    var p = project(nodePos(n), cx, cy, R, flat);
+    proj.push({ n: n, p: p });
+    var hitR = ui === 'home' ? Math.max(26, 22 * p.s) : 16;
+    state.hits.push({ id: n.id, x: p.x, y: p.y, r: hitR, z: p.z });
+  }
+
+  /* 中心到节点的连线 */
+  for (i = 0; i < proj.length; i++){
+    var pn = proj[i].p, nn = proj[i].n;
+    var on = state.selected === nn.id;
+    var hv = state.hover === nn.id;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(pn.x, pn.y);
+    var nrgb = lensOf(nn.id).rgb;
+    ctx.strokeStyle = on ? 'rgba(' + nrgb + ',.62)'
+      : hv ? 'rgba(' + nrgb + ',.38)'
+      : 'rgba(' + nrgb + ',' + (0.11 + 0.11 * Math.max(0, pn.z)).toFixed(3) + ')';
+    ctx.lineWidth = on ? 1.5 : 1;
+    ctx.stroke();
+  }
+
+  /* 按深度排序绘制节点 */
+  proj.sort(function(a, b){ return a.p.z - b.p.z; });
+  for (i = 0; i < proj.length; i++){
+    var item = proj[i];
+    var nd = item.n, pt = item.p;
+    var depth = (pt.z + 1) / 2;
+    var sel = state.selected === nd.id;
+    var hov = state.hover === nd.id;
+    var r = (sel ? 9 : 6) * pt.s * (0.85 + 0.3 * depth);
+
+    /* 光晕（按节点所属视角上色） */
+    var lrgb = lensOf(nd.id).rgb;
+    var g = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r * 4.2);
+    if (sel || hov){
+      g.addColorStop(0, 'rgba(' + lrgb + ',0.32)');
+      g.addColorStop(1, 'rgba(' + lrgb + ',0)');
+    } else {
+      g.addColorStop(0, 'rgba(' + lrgb + ',0.16)');
+      g.addColorStop(1, 'rgba(' + lrgb + ',0)');
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, r * 4.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* 点 */
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = (sel || hov) ? lensOf(nd.id).ink : 'rgba(' + lrgb + ',0.62)';
+    ctx.fill();
+
+    if (sel){
+      var pulse = 1 + Math.sin(t * 0.004) * 0.12;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, r * 2.2 * pulse, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(' + lrgb + ',0.58)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  /* ---------- 标签：六个视角名环形排布，字号固定可读、互相避让 ---------- */
+  var isCorner = ui === 'corner';
+  var rfs = isCorner ? 14 : 15;
+  var rph = isCorner ? 28 : 30;
+  var rring = isCorner ? R * 1.78 : R * 1.5 + 16;
+  var ringItems = layoutRingLabels(proj, cx, cy, rring, rfs, W, H, rph);
+  paintRingLabels(ringItems, rfs, rph);
+}
+
+/* ============================================================
+   6. 启动
+   ============================================================ */
+
+var __REPORT_DATA__ = {"pageTitle":"公开演示样张（虚构数据）· 制造数字化项目经理 · 立体视角","brandText":"云岭精工（虚构演示企业） × 制造数字化项目经理","homeScore":"0.58","homeVerdict":"谨慎去","homeNote":"岗位本身对口 · 产线扩张有动作 · 宣传与员工说法有出入 · 薪酬带宽待确认","angleOrder":["company","role","track","self","risk","next"],"dims":[{"k":"经济","v":0.62},{"k":"政治","v":0.58},{"k":"哲学","v":0.46},{"k":"历史","v":0.54},{"k":"军事","v":0.71}],"score":{"heroVerdict":"谨慎去","heroSub":"带一块明显短板 · 把待遇和工作强度问清再决定","headline":"岗位匹配度是长板，但<mark>「公司说的和员工说的是否一致」只有 0.46</mark>，拖住了结论。","why":"这一档不是看平均分高低。岗位本身（军事 0.71）和你的条件对得上、外部同类岗位也有公开报价；但公司官网写「双休为主、不鼓励加班」，好几条员工评价却说「系统上线期周末要驻厂」，两边对不上，这一项掉到了 0.5 以下，结论就只能先停在「谨慎去」。","calc":"0.58 只是这五个分数的平均值（2.91 ÷ 5 ≈ 0.58），方便你比大小，不决定上面的结论","confTitle":"初步结论","confNote":"每个方面都查到了基本信息<br>够判断方向，内部细节还要靠面试核实","ledger":[{"k":"经济","v":"0.62","q":"公司赚不赚钱、能不能按时发工资","cap":"","one":"主业订单连续增长、厂区有扩建备案，但没上市，具体利润和现金流看不到","full":"起评 0.50 加了 0.12 到 0.62：公开资料显示这家虚构企业近两年新增了两条产线备案（+0.06），招聘网站上常年挂出的操作岗数量没有明显收缩（+0.03），合作方公开招标里能看到它的供货记录（+0.03）。没往上加的原因：非上市企业不公开利润表和现金流量表，赚多少、手头现金紧不紧外面算不出来。"},{"k":"政治","v":"0.58","q":"谁说了算、你进去向谁汇报","cap":"文件不够 3 份","one":"股权结构简单、负责人近年稳定，但 JD 没写直属上级是谁","full":"起评 0.50 加 0.08 到 0.58：工商变更记录显示创始人近几年没有退出，管理层名单变动少（+0.05）；公开招聘页能看到清晰的部门划分（+0.03）。硬文件数量只有两份，达不到把这项推上高分的材料厚度；而且这份 JD 从头到尾没写汇报对象。"},{"k":"哲学","v":"0.46","q":"公司对外说的和内部做的是否一致","cap":"最高 0.55","one":"官网强调「双休为主」，多条员工评价却提到上线期周末驻厂","full":"这一项是拉低结论的主因。起评 0.50：① 官网招聘页与校园宣讲稿都写「双休为主、不鼓励无效加班」，两处说法一致（+0.06）；② 但员工匿名评价里反复提到「MES 切换那几周周末基本都在车间」，与官方说法冲突（−0.10）。两项相抵后净减，落到 0.46，并触发「材料冲突时分数最高不超过 0.55」的限制。"},{"k":"历史","v":"0.54","q":"公司开了多久、队伍是否稳定","cap":"按 0.55 看待","one":"成立 11 年算扎实，但员工总数有两个版本对不上","full":"起评 0.50 到 0.54：成立时间超过十年、老厂区一直在运转（+0.06）；主要客户合作年限较长（+0.02）。扣分项是员工总数在工商年报和招聘简介里相差近一倍（−0.04），因为材料前后打架，这项在定结论时只按 0.55 的中间值看待，不算优势项。"},{"k":"军事","v":"0.71","q":"这个岗位值不值钱、跟你配不配","cap":"","one":"JD 职责写得细、跨 MES 与业务两边，外部同类岗位给价透明","full":"起评 0.50 加 0.21 到 0.71：JD 把要做的系统模块和实施阶段写得具体，不是空泛的「负责数字化」（+0.08）；同类制造信息化项目经理在公开渠道有连续多个报价例子可参考（+0.07）；岗位要求的年限和技能与常见信息化背景吻合（+0.06）。扣分风险在于上线期出差和驻厂强度没写进 JD。"}],"sec3Title":"为什么只是初步结论：有三件事公开网页查不到","sec3Hint":"这三件事直接关系到你的工资条和周末怎么过","gaps":[["一年到手能拿多少","JD 只写了 18–25K·13 薪，没写浮动绩效占几成、项目奖金怎么发；底薪两版招聘页还差 2K，要确认按哪版算。"],["上线期到底加不加班","官网说双休为主、员工说切换期周末驻厂——上线一年有几次、一次持续多久、给不给调休或加班费，只能问内部人。"],["进去了向谁汇报","岗位挂在信息部下面，但上面还有生产副总和总经理两层；数字化项目要推车间改流程，没有高层拍板会很难做。"]],"caveat":"本页为公开演示样张，候选人对照使用的是虚构示例履历（8 年制造信息化经验），不代表任何真实求职者的个人条件；正式报告若有你的简历，会按你的真实履历逐条重算。","actLead":"查不到的事只能靠当面问，最要紧的是把「钱、班、人」三件事问成具体数字：","hrTag":"面试问 HR","hrQ":"① 这个岗位固定月薪和浮动绩效的比例是多少？② 过去一年 MES 项目上线时，团队周末加班平均有几次、怎么调休？","qas":[{"q":"平均值 0.58 看着不低，为什么还要「谨慎去」？","a":"因为五个分数不是各打五十大板取平均来决定去不去，而是先看有没有拖后腿的短板。「言行一致」0.46 已经掉到 0.5 以下，说明对外宣传的说法和员工实际体验有冲突。<br>这种情况下哪怕岗位匹配（0.71）不错，也只能先给「谨慎去」，提醒你去面试时重点把冲突的地方问明白，而不是直接放心去。","src":"来源：演示评估报告「四档结论判定」与「五维评分账本」栏目"},{"q":"哲学这项 0.46 和「最高 0.55」标签是什么意思？","a":"0.46 是这一项现在的分数，因为官网说法和员工评价对不上被扣了下来。「最高 0.55」是提醒：只要这种冲突没解释清，这项分数短期内很难变成优势。<br>对你有用的动作很简单：面试时直接问「去年上线那几周周末怎么安排的」，听对方敢不敢给具体次数和补偿办法。","src":"来源：演示评估报告「言行一致」评分说明"},{"q":"历史 0.54 为什么旁边又写了「按 0.55 看待」？","a":"意思是：原始算出来是 0.54，但撑这项分的员工人数材料前后矛盾（一处写约 800 人、一处写约 1500 人），质量不够硬，所以在定结论时不拿它当好证据用，只当作中间水平看待，不加分也不额外扣分。","src":"来源：演示评估报告「历史沿革」材料核对说明"}],"footSrc":"依据：演示评估报告「四档结论判定」「五维评分账本」两节（演示数据均为虚构）"},"riskCards":[["宣传与体验有出入","官网写双休为主，员工评价提到上线期周末驻厂，两边说法不一致。"],["底薪两版差 2K","同一岗位在一个平台写 18–25K，另一个平台写 20–25K，要确认以哪版为准。"],["汇报对象没写","JD 未写直属上级；推车间改流程如果没有高层背书，活会很难推。"],["上线期强度未知","一年上线几次、每次驻厂多久、有没有调休或加班费，公开信息都查不到。"]],"angles":{"company":{"sub":"成立 11 年 · 产线在扩 · 人数两个说法","line":"工厂主业在正常扩产、活儿有来源；但<mark>员工人数和加班说法前后对不齐</mark>，看公司时要多留个心眼。","viz":"<div class=\"viz-title\"><span>公司对外资料里的规模与扩产动作（演示虚构数据）</span><span>工商公开摘要 + 官网介绍整理，非审计财报</span></div><div class=\"jd\"><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">成立年限</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:62%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">11 年</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">员工数（版本 A）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:42%;background:linear-gradient(90deg,rgba(142,90,46,.3),rgba(142,90,46,.8))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约 800 人</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">员工数（版本 B）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:78%;background:linear-gradient(90deg,rgba(180,69,58,.25),rgba(180,69,58,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约 1500 人</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">近两年新产线备案</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:55%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">2 条</span></div></div><div class=\"jd-foot\">读图提醒：员工数两个版本可能一个算社保在缴、一个算含外包的总人数，只是推测，要当面问 HR 正式在册多少人。</div><div class=\"vtags\"><span class=\"vtag ok\">成立 11 年</span><span class=\"vtag warn\">非上市无财报</span><span class=\"vtag amb\">人数两说</span></div>","facts":[["扩产动作是真的有备案","近两年的两条新产线项目备案都能在公开项目公示里查到，说明公司在制造业主业上确实在投入，不是为了招人而编故事。"],["规模数字两套写法","一处公开年报关联信息写约 800 人，招聘主页写 1500 余人。大公司里这可能是「正式工 vs 含外包」的差别，但在问清楚之前，别按 1500 人的大平台去想象内部流程。"],["非上市意味着财务黑盒","不上市就没有公开的季度财报，网上查不到真实利润和负债；面试时问「去年营收大概多少、数字化预算批了多少」比看宣传稿更有用。"]],"ask":"「咱们工厂现在在册正式员工大概多少人？信息部今年批下来的预算主要投在哪几个系统上？」","gaps":[{"n":"真实利润率与现金流","q":"公开渠道查不到非上市企业利润表，面试可侧面问「今年新产线投产进度有没有延后」。"},{"n":"正式工与外包比例","q":"问 HR「信息部内部开发和外包驻场顾问各占多少人」，这直接决定你进去是自己干还是管供应商。"}],"drills":[{"q":"员工人数差一倍，是不是说明公司在虚报规模？","a":"不一定。制造业常出现「社保在缴人数」和「厂区门口总人数（含劳务派遣、外包操作工）」两个统计范围，差一倍在劳动密集型企业里是可能出现的。<br>真正要确认的是：你所在的数字化部门是自有团队为主还是外包为主，以及公司给这个岗定职级时参照的是哪个规模。面试时直接问编制数就能分辨，不用先往坏处想。","src":"来源：演示评估报告「公司基本面」核对说明"}]},"role":{"sub":"职责写得实 · 两版工资差一点 · 原句翻译见下方","line":"这份 JD 不是空话套话，<mark>写清了要做 MES 落地和跨部门拉通</mark>；重点核对两版薪酬和隐藏的项目强度。","viz":"<div class=\"viz-title\"><span>这份 JD 的篇幅分配（虚构示例文本）</span><span>职责部分接近全文一半，结构完整</span></div><div class=\"jd\"><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">岗位职责</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:48%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约一半</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">任职要求</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:33%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">约三分之一</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">公司与福利介绍</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:19%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">近两成</span></div></div><div class=\"jd-foot\">原句栏保留 JD 行业术语（MES、ERP、UAT 等），右侧「人话」与「潜台词」用招聘方和 HR 沟通时的口语解释。</div>","facts":[["核心活儿：把 MES 从图纸推到车间用起来","五条职责里有三条围绕 MES 实施、老系统对接和上线验收，说明不是招你去写代码，而是招你去盯供应商、催车间、保上线。"],["两版招聘页有一处小冲突","平台 A 写 18–25K·13 薪，平台 B 写 20–25K·13 薪，年限一处写 5 年以上、另一处写 3–5 年。大概率是不同时间发布的版本没同步，先按保守的 18K 起步谈。"],["JD 没写的部分比写了的更关键","没写汇报给谁、没写带不带人、没写一年出差或驻厂多少天——这三个空白菜决定你入职后的日常体感。"]],"ask":"「这个岗位入职后带的团队有几个人？MES 一期现在推进到哪个阶段了，今年必须完成上线的是哪几个车间？」","gaps":[{"n":"两版 JD 以哪版为准","q":"直接让 HR 发一份当前在用的正式职位说明 PDF，看标题、职级和薪资是否一致。"}],"drills":[{"q":"JD 里写「能承受较大工作压力」，是不是一定天天加班？","a":"单看这六个字判断不了。制造信息化岗的压力通常集中在「上线切换那几天」——白天产线不能停，只能晚上或周末切数据、做测试。<br>比起问「加班多不多」（HR 一般都会说还好），不如问「过去一年上了几个项目，上线周平均干到几点、周末来不来」，具体数字比形容词诚实得多。","src":"来源：演示评估报告「职位说明解读」栏目"}]},"track":{"sub":"制造数字化是刚需 · 岗位跟着项目走 · 外部报价可查","line":"工厂上 MES 和接 ERP 是这几年的常见投入，<mark>这类项目经理在外面跳槽有市场</mark>，不完全绑死在一家公司。","viz":"<div class=\"viz-title\"><span>同类制造数字化项目经理公开报价区间（演示虚构示例）</span><span>同城同类岗位公开挂牌价整理，非实际 offer 承诺</span></div><div class=\"jd\"><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">本岗位（版本 A）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:55%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">18–25K</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">本岗位（版本 B）</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:62%;background:linear-gradient(90deg,rgba(46,107,82,.25),rgba(46,107,82,.65))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">20–25K</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">同城同类岗位低位</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:48%;background:linear-gradient(90deg,rgba(154,124,78,.25),rgba(154,124,78,.7))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">16–22K</span></div><div class=\"jd-row\"><span class=\"jd-lab\" style=\"width:116px;white-space:normal;line-height:1.3\">同城同类岗位高位</span><div class=\"jd-bar\"><div class=\"jd-fill\" style=\"width:72%;background:linear-gradient(90deg,rgba(46,107,82,.35),rgba(46,107,82,.85))\"></div></div><span class=\"jd-pct\" style=\"width:auto;min-width:96px;font-size:14px\">22–30K</span></div></div><div class=\"jd-foot\">报价对比仅看月薪区间，真正比收入要把「13 薪是否保底、年终奖几个月、公积金基数」一起算。</div>","facts":[["技能通用性不错","MES 实施、ERP 对接、车间流程梳理这套本事，在同类型离散制造厂之间是通用的，万一在这家干得不顺，换一家有产线的厂子不至于从零开始。"],["涨薪靠项目履历","这个市场认的是「你完整交付过几个厂的上线」，而不是「你在信息部待了几年」。面试时一定要把过去做过的项目金额、上线周期和你的具体角色讲清楚。"]],"ask":"「如果未来两年内部没有新项目立项，这个岗位平时的主要工作内容会怎么安排？」","gaps":[{"n":"行业景气度的本地体感","q":"问业务负责人「今年下游客户砍单情况多不多」，判断公司明年还有没有预算继续上数字化项目。"}],"drills":[{"q":"为什么外部报价区间不能当成「我一定能拿到 25K」？","a":"公开挂牌价写的是这个岗位「愿意给的区间」，不是你个人「必得的数字」。报价上限一般留给年限、完整项目案例、行业匹配度全都占齐的人。<br>谈薪时要把自己的筹码摆具体：你做过几个同类型车间上线、管过多大的项目预算，拿项目事实去够区间中上段，比单说「我希望 25K」有效。","src":"来源：演示评估报告「市场薪酬参照」说明"}]},"self":{"sub":"示例履历对照 · 硬技能对得上 · 英语不是门槛","line":"拿虚构示例履历逐条对：<mark>五项硬要求里四项直接匹配</mark>，唯一要补的是现场讲清「你怎么管供应商」。","viz":"<div class=\"viz-title\"><span>虚拟候选人示例 × JD 要求逐条对照</span><span>演示专用虚构履历（非真实个人履历）</span></div><div style=\"display:flex;flex-direction:column;gap:8px\"><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">本科及以上、信息管理相关专业</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#2E6B52;background:#E7F0EB\">符合</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历：工业工程本科，统招全日制（虚构设定）</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">5 年以上制造业信息化项目经验</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#2E6B52;background:#E7F0EB\">符合</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历：8 年制造信息化经历，在两家离散制造厂待过</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">独立负责过 MES 从实施到上线</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#8E631F;background:#F6EEE1\">要会讲证据</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历参与过 2 个 MES 项目，但简历原句写的是「协助推进」，面试要改成「你具体拍板了什么」</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">熟悉 ERP 与 MES 接口对接逻辑</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#2E6B52;background:#E7F0EB\">基本符合</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历做过工单与库存数据同步，懂常见接口报错排查</span></div><div style=\"display:grid;grid-template-columns:minmax(150px,0.95fr) 74px minmax(0,2fr);gap:12px;align-items:center;padding:10px 12px;border:1px solid #E3DED6;border-radius:10px;background:#fff\"><b style=\"font-size:14px;color:#1D2A2E\">英语读写能力（加分项）</b><span style=\"font-size:12px;font-weight:700;text-align:center;padding:3px 0;border-radius:999px;color:#B4453A;background:#F9ECEA\">一般</span><span style=\"font-size:13px;color:#4A585E;line-height:1.5\">示例履历日常看英文文档没问题、口语一般；好在这条是加分项不是硬门槛</span></div></div><div class=\"jd-foot\" style=\"margin-top:10px\">说明：本对照表中的候选人条件全部为虚构示例，仅用于演示「有简历时这一页长什么样」。</div>","facts":[["最大的卖点是「懂车间语言」","制造业信息化岗最怕招一个只会做 PPT 的人。你的对照重点应该放在「你怎么跟车间主任把报工流程谈下来」这种具体事上。"],["简历措辞最容易吃亏的一处","如果你简历里全写「参与、配合、协助」，对方会把你当成跟着项目经理干活的执行者，压你职级和工资；要把「你独立负责哪一块、最后结果怎样」写出来。"]],"ask":"「面试时我会用两分钟讲一个我把车间报工流程从纸质改成扫码上线的例子，您主要想听技术方案还是现场推人的过程？」","gaps":[{"n":"把「协助」改成可验证的贡献","q":"挑一个你做过的项目，写清项目周期、涉及几个车间、上线后报工及时率或差错率有什么变化（用真实数字，不编）。"}],"drills":[{"q":"如果候选人没有 MES 经验，只有 ERP 经验，差距大吗？","a":"有差距但不算跨行：ERP 管的是物料、订单和财务账，MES 管的是车间里每一道工序怎么干、报工怎么记。懂 ERP 的人转 MES，要补的是车间现场工艺和设备数据这块。<br>面试策略是主打「懂 ERP 数据怎么流进车间」这个接口优势，同时诚实说清 MES 现场部分打算怎么补，不要硬吹做过 MES。","src":"来源：演示评估报告「匹配度对照」说明"}]},"risk":{"sub":"加班说法冲突 · 薪酬版本不一 · 汇报线空白","line":"这活儿本身能干，真正的风险在<mark>「进去以后强度比想的大、拍板的人不明确」</mark>。","viz":"","facts":[["加班宣传与员工体验冲突是第一风险","官网说双休、员工说上线期周末驻厂，这件事比工资少一两千更值得警惕——它决定你周末能不能陪家人。"],["钱少不是只少月薪那两千","18K·13 薪和 20K·13 薪一年固定部分差 2.6 万；如果浮动绩效再占两成，实际到手差距会更大。"],["多头管理推不动车间","数字化项目经理要催生产、仓库、设备三个部门配合，如果直属上级职位不够高、又不给你明确授权，最后容易变成你一个人背进度锅。"]],"ask":"「能不能安排一次和未来直属上级的面谈？我想直接了解一下他对今年上线目标的预期。」","gaps":[{"n":"竞业限制条款","q":"JD 没提竞业，入职签合同时务必看有没有竞业协议、补偿比例多少。"},{"n":"试用期考核标准","q":"问清试用期几个月、转正考核看哪几个具体交付物，避免口头说「很好过」。"}],"drills":[{"q":"风险页列了这么多，是不是这家公司最好别去？","a":"不是这个意思。「谨慎去」的意思是：这个岗位有真实价值、你的条件也对得上，值得你去面试把情况摸清；只是现在有三个关键信息（加班真实次数、固定浮动比例、汇报对象）还没拿到答案，不能闭着眼睛签。<br>如果面试时这三件事对方答得干脆、数字合理，风险就可以降下来；如果一直绕弯子，你再决定不签也不迟。","src":"来源：演示评估报告「结论使用说明」"}]},"next":{"sub":"先发一条消息问底价 · 面试问具体数字 · offer 看三行字","line":"下一步不用想太复杂：先把<mark>薪酬构成、加班次数、直属上级</mark>三件事问清楚，再决定投多少精力。","viz":"<div class=\"viz-title\"><span>推进节奏：三步走（演示）</span><span>按对方反馈决定下一步</span></div><div class=\"jd-salary\" style=\"margin-top:0;border-top:0;padding-top:4px;display:block;line-height:2\"><b>第 1 步 · 给 HR 发消息（今天就能发）</b>：问清两版薪资以哪版为准、固定与浮动比例、汇报职位、面试共几轮。<br><b>第 2 步 · 业务面试时（问未来上级）</b>：问「今年必须上线的车间是哪几个？上线期周末怎么安排？信息部自有团队几个人？」<br><b>第 3 步 · 谈 offer 时（落到纸面）</b>：核对月薪数字、13 薪发放条件、试用期比例与转正标准，口头承诺写进录用通知。</div>","facts":[["第一步成本最低","给 HR 发一条两三百字以内的消息问清基础条件，合格再花半天去面试，不浪费你的请假时间。"],["第二步看对方的回答方式","敢给具体数字（比如「去年上线 4 次，每次周末来 2 天，给了调休」）比拍胸脯说「我们从不加班」可信得多。"],["第三步只认纸面","招聘软件聊天记录里答应的薪资和奖金，最好让对方在正式 offer 邮件或合同里再写一遍。"]],"ask":"「想跟您先确认下：咱们这个岗正式职位的月薪区间和固定浮动比例是多少？确认合适的话我这边随时可以约面试时间。」","gaps":[{"n":"你自己的底线价","q":"去谈之前先算好：底薪低于多少你不去、每月能接受几个周末上班，写下两条硬线别临时动摇。"}],"drills":[{"q":"如果 HR 说「薪资要看面试定，先过来面聊」，怎么回？","a":"可以直接给一个软区间把话题往回收：「理解要看能力定，我目前月薪基数在 X 左右，这次希望固定部分在 20K 以上浮动一部分看绩效，想确认这个预期在咱们岗位带宽内吗？」<br>对方如果肯接话，说明预算对得上；如果连续两轮都不肯透露任何范围，你再去面试时就要把心态放平，当成互相了解，别为它推掉其他机会。","src":"来源：演示评估报告「下一步行动建议」"}]}},"jd":{"note":"这份 JD（虚构示例文本）结构清楚：五条职责、六条要求，职责篇幅接近全文一半；「MES 蓝图、UAT」等行话保留在「原句」栏，右边用人话翻译。","dutyTab":"5 条工作职责","reqTab":"6 条任职要求","duty":[["1、负责公司 MES 系统实施项目的整体推进，协调内部业务部门与外部实施商，确保项目按蓝图计划上线。","你是 MES 项目的大管家：外面软件公司派人来装系统，厂里生产、仓库、品质各部门提需求，你负责在中间排进度、催两边、解决扯皮，保证按期上线。","「协调外部实施商」意味着活儿主要不是你亲手写代码，而是管供应商和催内部人；供应商好不好用、公司肯不肯给钱加人，直接决定你的累不累。"],["2、梳理车间生产业务流程，完成 AS-IS 现状调研与 TO-BE 流程设计，输出需求规格说明书并组织评审。","去车间看工人现在怎么干活、怎么记工单，画出流程图，再设计系统里改成怎么流转，写成需求文档让各部门点头签字。","「组织评审」听着正式，实际是拉着生产主任、仓库主管开会吵架改流程；人家凭什么按你的新流程改，很考验沟通和高层支持。"],["3、负责 MES 与 ERP、WMS 等周边系统的接口需求确认与联调跟踪，推动异常问题闭环解决。","MES 不是孤岛：生产工单要从 ERP 传过来，做完入库要传给仓库系统；你要盯着技术团队把这些接口调通，报错数据对不上时追到底。","你不一定要会写接口代码，但得看得懂数据流、知道卡在哪一环，否则系统出问题时你只会被两边技术人员来回推。"],["4、组织 UAT 测试、用户操作培训与上线切换演练，编制上线方案及应急预案。","系统正式启用前，先让车间关键用户按真实操作练一遍（UAT），教会班组长怎么用，提前演练正式切换，万一出问题知道怎么退回老办法。","这一条明写了「上线切换演练」，基本对应「上线那几晚可能要熬夜、周末可能要加班」，面试正好拿这条问具体安排。"],["5、跟踪系统上线后的运行效果，收集车间反馈并推动二期功能优化，定期向管理层汇报项目进展。","上线不是结束：工人用得顺不顺、数据准不准，你要持续收集意见排优先级做二期改进，还要定期给领导做汇报。","「定期向管理层汇报」说明老板会看进度；问清楚是按月例会汇报还是天天追着要日报，能感受出管理风格。"]],"req":[["1、本科及以上学历，信息管理、工业工程、计算机或机械制造相关专业优先。","统招本科就达标；专业放宽到了工业工程、机械制造等四个方向，不是只招计算机科班。","「优先」不是硬卡——如果你是非相关专业但有 5 年以上 MES 实战经验，一般也可以投，用项目经历说话。"],["2、5 年以上制造业信息化项目实施经验，至少独立负责过 2 个完整 MES 项目周期。","要在工厂里干满 5 年信息化，而且得有两个从头跟到尾的 MES 项目是你挑大梁做的。","「独立负责过 2 个完整周期」是最硬的一条门槛：只在边上帮过忙的不算，面试一定会追问你在项目里具体拍板了什么。"],["3、熟悉离散制造车间作业流程，了解工单管理、报工采集、质量追溯等业务场景。","得懂车间里从派工单到工人扫码报工、再到出了质量问题能倒查批次的整套逻辑。","这是用来筛「只懂软件不懂工厂」的人的；面试前准备一两个你在车间处理过的具体业务场景讲给他听。"],["4、熟悉 ERP（如 SAP、用友、金蝶）与 MES 集成逻辑，了解常见接口方式（API、中间表等）。","主流 ERP 软件的订单、物料、库存逻辑要熟，知道系统和系统之间怎么传数据。","括号里的 API、中间表是技术常识门槛，面试可能会让你口述一个「ERP 下工单给 MES」的数据流程，提前画一遍流程图就稳了。"],["5、具备良好的跨部门沟通协调能力和抗压能力，能承受项目上线阶段的高强度工作。","要能搞定不同部门的扯皮，上线那阵子活儿多、节奏紧、扛得住。","「能承受高强度工作」是全篇最需要警惕的一句潜台词：强度有多大、持续多久，必须靠面试追问具体数字，不能只看字面。"],["6、有英语读写能力、持有 PMP 证书或熟悉低代码平台者更佳。","这三样都是加分项，不是必须项：会看英文资料更好，有 PMP 证更好，碰过低代码工具也更好。","缺这三样完全可以投；反过来如果你有 PMP 或低代码经验，面试时主动提一嘴，能帮你往薪资区间中上段谈。"]],"dutyFoot":"五条职责串起来就是一句话：管供应商、理车间流程、打通系统接口、保上线、做二期——重点看你愿不愿意做「人和流程」的活儿。","reqFoot":"真正卡人的是第 2 条（2 个完整 MES 周期）和第 3 条（懂车间流程）；学历专业和英语 PMP 都相对有弹性。","src":"来源：本页 JD 为纯虚构演示文本（不来自任何真实招聘启事）；原句刻意保留行业术语以演示双轨体例"},"day":{"lead":"先说实话：这岗位上午、下午的时间具体怎么分，公开材料还原不出来。","note":"本演示没有任何在职员工的一天实拍记录，也不编造会议占几成、现场占几成。下面只按 JD 明写的职责还原「大概围着哪几件事转」，具体节奏留给你去面试问。","slots":[["上午","无法估算"],["下午","无法估算"],["晚间 / 上线切换","无法估算"]],"whySub":"从 JD 职能定位与部门设置推导（虚构演示）","chain":["厂里上了自动化产线、又有了 ERP，但车间现场派工和报工还靠纸质单和 Excel，账实老是对不上（背景缺口）。","老板决定上 MES 把车间数据管起来，但内部业务部门不懂软件、外部软件公司不懂车间工艺，两头说不到一块儿（为什么需要这个岗）。","于是招一个懂制造流程又会管项目的人，替信息部把实施商管住、把车间各部门拉到一起，把一期 MES 按期推上线（这个岗存在的理由）。"],"sixTitle":"日常围着这六件事转","sixSub":"来源：JD 五条职责与要求拆解（演示体例，非员工实拍）","six":[["跟实施商对进度","早上或例会核对项目计划表：哪个模块延期了、开发环境为什么还没搭好，盯着外部项目经理给说法。"],["下车间对流程","去车间找班组长确认报工节点、扫码枪摆放位置，把纸面流程图改成工人真能操作的步骤。"],["拉会拍板争议","生产部想少录数据、品质部想多卡一道检验，两边需求冲突时拉到一起把规则定下来并写进纪要。"],["盯接口和测试单","跟进 MES 和 ERP 之间的工单同步问题，整理测试清单，催技术顾问把报错的单修掉。"],["写方案和汇报材料","写上线切换方案、应急预案、周报月报，准备给管理层汇报的 PPT——文案工作占多少看公司要求。"],["培训与上线保障","给车间班组长做系统操作培训；到了切换周，现场盯数据迁移、处理突发报错直到产线顺起来。"]],"paceTitle":"忙不忙、加不加班","paceSub":"现有信息存在冲突，无法给出定论","paceText":"官网宣传写「双休为主」，员工匿名评价写「上线期周末驻厂」，两边都对得上各自主张，但对不上彼此。可以确定的是：正常推进期以项目例会、需求沟通和文档为主；到了 UAT 收尾与正式上线切换周，强度大概率明显高于平时。一年有几个切换周、周末加班有没有调休或加班费，必须当面问出具体次数。","ask":"① 过去一年咱们 MES 项目上线了几次？上线那一周一般晚上和周末怎么安排？② 上线后的加班会给调休或者加班费吗，平时一个月有几个周末需要来厂里？","src":"来源：虚构职位说明拆解；本页不编造时间占比，时间分配查不到一律写「无法估算」"}};
+// 注入到模板 IIFE 内部、「6. 启动」之前的运行时覆盖层
+// 依赖同作用域内已有：DIM_DEFS、PLAIN_LINES、PLAIN_DET、PLAIN_DRILLS、RISK_CARDS、PLAIN_TAG、ANGLES、
+// jdRows、factList、plainGapList（由 angleCore 间接调用，angleCore 直接读 PLAIN_DET/PLAIN_DRILLS/RISK_CARDS）
+(function applyReportData(){
+  var R = __REPORT_DATA__;
+
+  // 把挤在一行里的 ① ② ③ 拆成独立一行（悬挂缩进，保留原文字与 HTML 加粗）
+  function nlItems(s){
+    if (typeof s !== 'string' || !/[①②③④]/.test(s)) return s;
+    if (/<(div|ol|ul|p)\b/i.test(s)) return s;
+    var raw = s.split(/(?=[①②③④])/);
+    var parts = [];
+    for (var i = 0; i < raw.length; i++) {
+      var t = raw[i].replace(/^\s+|\s+$/g, '');
+      if (t) parts.push(t);
+    }
+    if (parts.length < 2) return s;
+    for (var j = 0; j < parts.length - 1; j++) parts[j] = parts[j].replace(/；$/, '');
+    return parts.map(function(p){ return '<span class="nl-it">' + p + '</span>'; }).join('');
+  }
+  var nlStyle = document.createElement('style');
+  nlStyle.textContent = '.nl-it{display:block;padding-left:1.55em;text-indent:-1.55em;margin-top:6px}.nl-it:first-child{margin-top:0}';
+  document.head.appendChild(nlStyle);
+
+  DIM_DEFS = R.dims.map(function(d){ return { k:d.k, v:d.v }; });
+
+  PLAIN_LINES = {};
+  PLAIN_DET = {};
+  PLAIN_DRILLS = {};
+  R.angleOrder.forEach(function(id){
+    var a = R.angles[id];
+    PLAIN_LINES[id] = a.line;
+    PLAIN_DET[id] = {
+      facts: (a.facts || []).map(function(f){ return [f[0], nlItems(f[1])]; }),
+      ask: nlItems(a.ask),
+      gaps: (a.gaps || []).map(function(g){ return { n:g.n, q:nlItems(g.q) }; })
+    };
+    PLAIN_DRILLS[id] = (a.drills || []).map(function(x){ return { q:x.q, a:nlItems(x.a), src:x.src }; });
+  });
+  R.angleOrder.forEach(function(id){
+    for (var i = 0; i < ANGLES.length; i++) {
+      if (ANGLES[i].id === id) {
+        ANGLES[i].sub = R.angles[id].sub;
+        ANGLES[i].viz = R.angles[id].viz || '';
+      }
+    }
+  });
+
+  if (R.riskCards && R.riskCards.length) {
+    RISK_CARDS = '<div class="d-risks">' + R.riskCards.map(function(c, i){
+      return '<div class="d-risk"><span class="g">' + (i + 1) + '</span><b>' + c[0] + '</b><p>' + nlItems(c[1]) + '</p></div>';
+    }).join('') + '</div>';
+  }
+
+  // ---- 动态五轴雷达（含 0.40–0.60 中间分段环带） ----
+  function buildRadarSVG(){
+    var cx = 260, cy = 232, rad = 164;
+    function pt(i, v){
+      var a = (-90 + 72 * i) * Math.PI / 180;
+      return [cx + Math.cos(a) * rad * v, cy + Math.sin(a) * rad * v];
+    }
+    function poly(v){
+      return [0,1,2,3,4].map(function(i){ var p = pt(i, v); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    }
+    var dataPoly = DIM_DEFS.map(function(d, i){
+      var p = pt(i, parseFloat(d.v));
+      return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+    }).join(' ');
+    var spokes = '', dots = '', labels = '';
+    DIM_DEFS.forEach(function(d, i){
+      var p1 = pt(i, 1), pd = pt(i, parseFloat(d.v));
+      spokes += '<line class="rd-spoke" x1="' + cx + '" y1="' + cy + '" x2="' + p1[0].toFixed(1) + '" y2="' + p1[1].toFixed(1) + '"/>';
+      dots += '<circle class="rd-dot" cx="' + pd[0].toFixed(1) + '" cy="' + pd[1].toFixed(1) + '" r="4.6"/>';
+      var a = (-90 + 72 * i) * Math.PI / 180;
+      var lx = cx + Math.cos(a) * (rad + 34), ly = cy + Math.sin(a) * (rad + 34);
+      var anchor = (i === 0) ? 'middle' : (Math.cos(a) > 0.1 ? 'start' : (Math.cos(a) < -0.1 ? 'end' : 'middle'));
+      var tx = anchor === 'start' ? lx + 8 : (anchor === 'end' ? lx - 8 : lx);
+      var ny = (i === 0) ? ly - 4 : ly - 2;
+      labels += '<text class="rd-name" x="' + tx.toFixed(1) + '" y="' + ny.toFixed(1) + '" text-anchor="' + anchor + '">' + d.k + '</text>'
+        + '<text class="rd-score" x="' + tx.toFixed(1) + '" y="' + (ny + 24).toFixed(1) + '" text-anchor="' + anchor + '">' + d.v + '</text>';
+    });
+    var ticks = [0.25, 0.5, 0.75, 1].map(function(f){
+      var y = cy - rad * f + 3.6;
+      var tx = cx - (f === 0.5 ? 36 : 15);
+      return '<text class="rd-tick' + (f === 0.5 ? ' half' : '') + '" x="' + tx + '" y="' + y.toFixed(1) + '" text-anchor="end">'
+        + (f === 1 ? '1.0' : String(f)) + '</text>';
+    }).join('');
+    return '<svg viewBox="0 0 520 424" role="img" aria-label="五维评分雷达图：每轴 0 到 1 分，红线 0.5 分">'
+      + '<polygon class="rd-ring" points="' + poly(1) + '"/>'
+      + '<polygon class="rd-ring thin" points="' + poly(0.75) + '"/>'
+      + '<polygon class="rd-ring thin" points="' + poly(0.25) + '"/>'
+      + '<polygon class="rd-band" points="' + poly(0.6) + '"/>'
+      + '<polygon class="rd-band-hole" points="' + poly(0.4) + '"/>'
+      + spokes
+      + '<polygon class="rd-base" points="' + poly(0.5) + '"/>'
+      + '<text class="rd-tick" x="' + (cx + 8) + '" y="' + (cy + 15) + '">0</text>'
+      + ticks
+      + '<polygon class="rd-area" points="' + dataPoly + '"/>'
+      + dots + labels + '</svg>';
+  }
+
+  renderScore = function(){
+    var s = R.score;
+    var items = s.ledger.map(function(d){
+      return '<details class="sb-item"><summary><div class="sb-top"><b>' + d.k + '</b><span class="q">' + d.q + '</span></div>'
+        + '<div class="sb-score">' + (d.cap ? '<span class="sb-cap">' + d.cap + '</span>' : '') + '<i>' + d.v + '</i></div>'
+        + '<div class="sb-one"><span>' + nlItems(d.one) + '</span><span class="more">打分依据 ＋</span></div></summary>'
+        + '<div class="sb-full">' + nlItems(d.full) + '</div></details>';
+    }).join('');
+    var gaps = s.gaps.map(function(g, i){
+      return '<div class="sb-gap-c"><div class="sb-gt"><span class="sb-gi">' + (i + 1) + '</span>' + nlItems(g[0]) + '</div><p>' + nlItems(g[1]) + '</p></div>';
+    }).join('');
+    var qas = s.qas.map(function(q){
+      return '<details class="sb-qa"><summary><span class="sb-qm">?</span>' + q.q + '<span class="sb-chev">＋</span></summary>'
+        + '<div class="sb-qa-body">' + nlItems(q.a) + '<div class="sb-srcnote">' + q.src + '</div></div></details>';
+    }).join('');
+
+    return '<div class="sb">'
+      + '<div class="sb-eyebrow"><span class="sb-dot"></span><span class="sb-pill">综合评估</span><b>综合评分板</b><em>这家公司值不值得去，分数怎么来的</em></div>'
+      + '<div class="sb-hero"><div class="sb-hs"><div class="v">' + s.heroVerdict + '</div><div class="sub">' + s.heroSub + '</div></div>'
+      + '<div class="sb-hm"><h2>' + s.headline + '</h2><div class="sb-why">' + s.why + '</div><div class="sb-calc">' + s.calc + '</div></div>'
+      + '<div class="sb-hc"><div class="t">这个结论的分量</div><div class="v2">' + s.confTitle + '</div><div class="gate">' + s.confNote + '</div></div></div>'
+      + '<div class="sb-sec"><div class="sb-sec-h"><b>每一分是怎么来的</b><span class="sb-hint">图里浅色环带是中间分段（0.40–0.60）；点开任意一行，看这项怎么打分、查了哪些材料</span></div>'
+      + '<div class="sb-ledger"><div class="sb-radar">' + buildRadarSVG()
+      + '<div class="sb-legend"><span><i class="sb-lg-band"></i>中间分段 0.40–0.60</span><span><i class="sb-lg-red"></i>0.5 分参考线</span><span><i class="sb-lg-dot"></i>该项得分</span></div></div>'
+      + '<div class="sb-list">' + items + '</div></div></div>'
+      + '<div class="sb-sec"><div class="sb-sec-h"><b>' + s.sec3Title + '</b><span class="sb-hint">' + s.sec3Hint + '</span></div>'
+      + '<div class="sb-gaps">' + gaps + '</div>'
+      + '<div class="sb-caveat">' + nlItems(s.caveat) + '</div>'
+      + '<div class="sb-act"><div class="sb-lead">' + nlItems(s.actLead) + '</div><div class="sb-q"><span class="sb-tag">' + s.hrTag + '</span><b>' + nlItems(s.hrQ) + '</b></div></div>'
+      + qas
+      + '<div class="sb-foot"><span>想知道某个没查到的事具体怎么问，回到前面六个部分去看。</span><span>' + s.footSrc + '</span></div>'
+      + '</div>';
+  };
+
+  // ---- JD 一句句翻译 ----
+  JD_DUTY = R.jd.duty;
+  JD_REQ = R.jd.req;
+  JD_HTML = function(){
+    return '<p class="d-note"><b>一句话说清：</b>' + R.jd.note + '</p>'
+      + '<div class="d-viz">' + R.angles.role.viz + '</div>'
+      + '<div class="d-subnav slim" data-sub="jd">'
+      + '<button type="button" class="active" data-dtab="jd" data-val="duty">' + R.jd.dutyTab + '</button>'
+      + '<button type="button" data-dtab="jd" data-val="req">' + R.jd.reqTab + '</button></div>'
+      + '<div data-dgroup="jd" data-dval="duty">' + jdRows(JD_DUTY, '职责')
+      + '<div class="d-ask"><span class="lab">读完记住</span><p>' + nlItems(R.jd.dutyFoot) + '</p></div></div>'
+      + '<div data-dgroup="jd" data-dval="req" hidden>' + jdRows(JD_REQ, '要求')
+      + '<div class="d-ask"><span class="lab">读完记住</span><p>' + nlItems(R.jd.reqFoot) + '</p></div></div>'
+      + '<p class="d-src">' + R.jd.src + '</p>';
+  };
+
+  // ---- 岗位的一天 ----
+  SIX = R.day.six;
+  DAY_HTML = function(){
+    var d = R.day;
+    var tiles = d.six.map(function(s, i){
+      var no = (i + 1 < 10 ? '0' : '') + (i + 1);
+      return '<div class="d-tile"><i>' + no + '</i><b>' + s[0] + '</b><p>' + nlItems(s[1]) + '</p></div>';
+    }).join('');
+    var slots = d.slots.map(function(s){ return '<div class="d-slot"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('');
+    var chain = d.chain.map(function(c, i){ return '<li><span class="n">' + (i + 1) + '</span><p>' + nlItems(c) + '</p></li>'; }).join('');
+    return '<p class="d-note"><b>' + d.lead + '</b>' + nlItems(d.note) + '</p>'
+      + '<div class="d-slots">' + slots + '</div>'
+      + '<div class="d-sec"><div class="d-h"><b>为什么会招这个岗</b><span>' + d.whySub + '</span></div><ol class="d-chain">' + chain + '</ol></div>'
+      + '<div class="d-sec"><div class="d-h"><b>' + d.sixTitle + '</b><span>' + d.sixSub + '</span></div><div class="d-six">' + tiles + '</div></div>'
+      + '<div class="d-sec"><div class="d-h"><b>' + d.paceTitle + '</b><span>' + d.paceSub + '</span></div>'
+      + '<p class="d-note">' + nlItems(d.paceText) + '</p>'
+      + '<div class="d-ask"><span class="lab">面试反问</span><p>' + nlItems(d.ask) + '</p></div></div>'
+      + '<p class="d-src">' + d.src + '</p>';
+  };
+
+  // ---- 首页球心与品牌（与静态 HTML 同步，双保险） ----
+  document.title = R.pageTitle;
+  var brand = document.querySelector('.brand');
+  if (brand) brand.innerHTML = '<span class="brand-dot"></span>' + R.brandText + '<span class="brand-sep">/</span><span class="brand-sub">反向尽调 · 立体视角</span>';
+  var core = document.getElementById('core');
+  if (core) {
+    core.setAttribute('aria-label', '综合评分 ' + R.homeScore + ' · ' + R.homeVerdict + '，点击查看综合评分板');
+    core.querySelector('.core-score').textContent = R.homeScore;
+    core.querySelector('.core-verdict').textContent = R.homeVerdict;
+  }
+  var cn = document.getElementById('coreNote');
+  if (cn) cn.textContent = R.homeNote;
+})();
+
+(function buildDock(){
+  for (var i = 0; i < ANGLES.length; i++){
+    var a = ANGLES[i];
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dock-btn';
+    b.setAttribute('data-id', a.id);
+    b.setAttribute('data-lens', a.id);
+    b.innerHTML = '<i></i>' + a.name;
+    b.addEventListener('click', function(e){
+      openAngle(e.currentTarget.getAttribute('data-id'));
+    });
+    dock.appendChild(b);
+  }
+})();
+
+if (/[?&]still=1/.test(location.search)) document.documentElement.classList.add('still');
+document.body.classList.add('orb-A');
+canvas.style.cursor = 'grab';
+updateHint();
+layout();
+var initHash = (location.hash || '').replace('#', '');
+if (initHash === 'score') openScore();
+else if (initHash && nodeById(initHash)) openAngle(initHash);
+(function loop(t){
+  draw(t);
+  requestAnimationFrame(loop);
+})(0);
+
+})();
+</script>
+<div style="position:fixed;left:22px;top:48px;z-index:120;font-size:12px;font-weight:600;letter-spacing:.03em;padding:6px 12px;border-radius:999px;color:#7A5A2E;background:rgba(255,250,240,.94);border:1px solid rgba(154,124,78,.4);pointer-events:none">演示样张 · 企业与数据均为虚构</div></body>
+</html>
