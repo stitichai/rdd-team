@@ -33,7 +33,7 @@
 | **全局 Step 1**：输入确认 | 编排入口 | 用户原始提问 | `user-input.md`（结构化输入）+ `PROVENANCE.md`（产出元数据） | — |
 | **全局 Step 2**：采集 | data-gatherer | `user-input.md` + **run_dir 绝对路径** | `raw-data/`（`_entity-anchor.md` + `_collection-checklist.md` + 六路 4a–4f） | `skills/data-gatherer/SKILL.md` §执行步骤 Step 0–7 |
 
-> 派单简报检查行（orchestrator 义务，MC-062）：DG-A/DG-B 派单简报必含「**六路信息对象打标**」自查行——每路逐条打标落位后再交付（r3 实录：仅 4e 点名致 4b/4c/4d 零标记回归）。
+> 采集任务简报检查行（编排者义务）：DG-A/DG-B 采集任务简报必含「**六路信息对象打标**」自查行——每路逐条打标落位后再交付，避免部分信息路漏标。
 | ~~关口①~~ | ~~人工确认~~ | ~~查看原始数据~~ | ~~可选，可跳过~~ | — |
 | **全局 Step 3**：五维评分 | five-rater | `raw-data/`（含实体锚与检索日志） | `evidence-table.md`（证据池）+ `dimensions.md`（含逐项判定表） | `skills/five-rater/SKILL.md` §执行步骤 Step 1–7 |
 | ~~关口②~~ | ~~人工确认~~ | ~~查看评分结果~~ | ~~可选，可跳过~~ | — |
@@ -48,13 +48,13 @@ PROVENANCE.md 模板（行式 key: value——键一行一条，机器按行解�
 
 > **`produced_by` 必为 ASCII 会话标识**（解析规格第 5 条，2026-11-01 起生效）：
 > 值含非 ASCII 字符（含中文描述性文字）即阻断判定；格式示例 `<session-id>@<env>-<日期>`，
-> 判层照抄原文即可，判定员不得代填。**MC-034：r6 卷以中文描述作 produced_by——非 ASCII 致判定链整链无效。**
+> 判层照抄原文即可，判定员不得代填。**若误填中文描述性文字，将直接触发非 ASCII 阻断。**
 
 ```
 # PROVENANCE · <run 目录名>
 produced_by: <会话 id，或 external-<工具名>-<启动时间>>
 produced_at: <开始> ~ <结束>
-produced_where: <宿主/应用，如 ZCode session_xxx / WorkBuddy>
+produced_where: <宿主/应用，如 agent 会话标识或自动化平台名称>
 inputs: <输入来源一句话，如 猎头通话记录+JD+自述画像>
 notes: <可选>
 ```
@@ -79,7 +79,7 @@ notes: <可选>
 > 本轮不可达——口碑面结论受执行环境影响；口碑面无样本属采集环境常态，
 > 不得写成「公司无口碑」类结论。
 
-> 🔴 **一次性执行原则（MC-065，2026-11-20）**：rdd-team 是**一次性执行的产线**——
+> 🔴 **一次性执行原则**：rdd-team 是**一次性执行的产线**——
 > ①**输入边界在全局 Step 1 固化**：三项设定＋用户给定材料即本 run 的全部输入；
 > ②**run 中、run 后不得向用户索取输入**：信息不足走四态如实登记＋缺口随卷（宁漏封不错封），
 > 「不知道的不产出」；以完善产出为由向用户追加索取＝编排层违条；

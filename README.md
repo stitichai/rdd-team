@@ -52,13 +52,16 @@ rdd-team/
 ├── LICENSE                   ← 代码许可（MIT）
 ├── LICENSE-DOCS              ← 文档许可（CC BY-SA 4.0）
 ├── agents/                   ← 预留目录（不属于执行链）
-├── docs/
-│   └── index.html            ← 在线演示页（纯虚构企业与数据）
+├── docs/                     ← GitHub Pages 演示站点目录
+│   ├── index.html            ← 在线演示页（纯虚构企业与数据）
+│   └── og-cover.png          ← 演示页社交分享预览卡图
 ├── skills/                   ← 四个执行角色的方法定义
 │   ├── data-gatherer/        ← 数据采集员（含公司主体识别 Step0）
 │   ├── five-rater/           ← 评分员（五维账本计分与四档判定）
 │   ├── jd-decoder/           ← JD 解码员（危险信号与岗位拆解）
 │   └── report-writer/        ← 撰写员（报告结构与表达规范）
+├── tools/
+│   └── selfcheck.py          ← 运行产出出口自检脚本（规格见 shared/selfcheck-spec.md）
 └── shared/                   ← 数据格式、评分与报告规格、HTML 工具包
     ├── data-package-spec.md
     ├── decision-standard.md
@@ -68,8 +71,6 @@ rdd-team/
     ├── palette-tokens.css
     ├── stereo-lens-reference.html  ← HTML 参考底版（虚构数据，供构建器作底版）
     └── stereo-report-kit/          ← 参数化构建器、运行时覆盖层与配置骨架
-tools/
-└── selfcheck.py              ← 运行产出出口自检脚本（规格见 shared/selfcheck-spec.md）
 ```
 
 ## 许可
